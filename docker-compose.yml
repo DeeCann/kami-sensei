@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-kami_sensei}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kami_sensei_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-kami_sensei}
+    ports:
+      - "${POSTGRES_PORT:-5435}:5432"
+    volumes:
+      - kami_sensei_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kami_sensei} -d ${POSTGRES_DB:-kami_sensei}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./apps/api
+      target: dev
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      API_PORT: 4000
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5180}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-kami_sensei}:${POSTGRES_PASSWORD:-kami_sensei_dev_password}@postgres:5432/${POSTGRES_DB:-kami_sensei}?schema=public
+    ports:
+      - "${API_PORT:-4000}:4000"
+    volumes:
+      - ./apps/api/src:/app/src
+      - ./apps/api/prisma:/app/prisma
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  web:
+    build:
+      context: ./apps/web
+      target: dev
+    restart: unless-stopped
+    environment:
+      VITE_API_PROXY_TARGET: http://api:4000
+    ports:
+      - "${WEB_PORT:-5180}:5180"
+    volumes:
+      - ./apps/web/src:/app/src
+      - ./apps/web/index.html:/app/index.html
+      - ./apps/web/vite.config.ts:/app/vite.config.ts
+      - ./apps/web/tailwind.config.js:/app/tailwind.config.js
+    depends_on:
+      api:
+        condition: service_started
+
+volumes:
+  kami_sensei_pgdata:

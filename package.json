@@ -1,0 +1,24 @@
+{
+  "name": "kami-sensei",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "npm --workspace=@kami-sensei/web run dev",
+    "dev:api": "npm --workspace=@kami-sensei/api run dev",
+    "build": "npm --workspace=@kami-sensei/api run build && npm --workspace=@kami-sensei/web run build",
+    "build:web": "npm --workspace=@kami-sensei/web run build",
+    "build:api": "npm --workspace=@kami-sensei/api run build",
+    "db:generate": "npm --workspace=@kami-sensei/api run db:generate",
+    "db:migrate": "npm --workspace=@kami-sensei/api run db:migrate",
+    "db:push": "npm --workspace=@kami-sensei/api run db:push",
+    "db:seed": "npm --workspace=@kami-sensei/api run db:seed",
+    "db:studio": "npm --workspace=@kami-sensei/api run db:studio",
+    "docker:up": "docker compose up --build",
+    "docker:up:d": "docker compose up --build -d",
+    "docker:down": "docker compose down",
+    "docker:prod:up": "docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d",
+    "docker:prod:down": "docker compose -f docker-compose.yml -f docker-compose.prod.yml down"
+  }
+}

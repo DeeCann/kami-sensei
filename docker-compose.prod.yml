@@ -1,0 +1,22 @@
+services:
+  api:
+    build:
+      context: ./apps/api
+      target: production
+    environment:
+      NODE_ENV: production
+      API_PORT: 4000
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-kami_sensei}:${POSTGRES_PASSWORD:-kami_sensei_dev_password}@postgres:5432/${POSTGRES_DB:-kami_sensei}?schema=public
+    volumes: !reset []
+
+  web:
+    build:
+      context: ./apps/web
+      target: production
+    ports: !override
+      - "${PROD_WEB_PORT:-8080}:80"
+    volumes: !reset []
+    depends_on:
+      api:
+        condition: service_healthy

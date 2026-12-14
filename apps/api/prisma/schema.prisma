@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  EDITOR
+}
+
+enum SessionStatus {
+  AVAILABLE
+  LIMITED
+  SOLD_OUT
+  CANCELLED
+}
+
+enum ConsultationStatus {
+  NEW
+  CONTACTED
+  SCHEDULED
+  ARCHIVED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         UserRole @default(EDITOR)
+  posts        Post[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Post {
+  id              String    @id @default(cuid())
+  slug            String    @unique
+  title           String
+  excerpt         String?
+  content         String
+  category        String
+  iconName        String    @default("leaf")
+  coverImage      String?
+  readTimeMinutes Int       @default(4)
+  published       Boolean   @default(false)
+  publishedAt     DateTime?
+  authorId        String?
+  author          User?     @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([published, publishedAt])
+}
+
+model Course {
+  id          String            @id @default(cuid())
+  slug        String            @unique
+  badge       String
+  title       String
+  description String
+  priceEur    Int
+  featured    Boolean           @default(false)
+  iconName    String            @default("microscope")
+  highlights  String[]
+  sortOrder   Int               @default(0)
+  active      Boolean           @default(true)
+  sessions    TrainingSession[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+}
+
+model TrainingSession {
+  id            String        @id @default(cuid())
+  courseId      String
+  course        Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  dateLabel     String
+  startDate     DateTime
+  endDate       DateTime?
+  city          String
+  capacity      Int           @default(8)
+  seatsTaken    Int           @default(0)
+  status        SessionStatus @default(AVAILABLE)
+  statusLabel   String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([startDate])
+}
+
+model ConsultationRequest {
+  id        String             @id @default(cuid())
+  email     String
+  name      String?
+  phone     String?
+  message   String?
+  source    String             @default("home-consultation")
+  status    ConsultationStatus @default(NEW)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
