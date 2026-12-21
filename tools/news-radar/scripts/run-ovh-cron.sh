@@ -41,12 +41,14 @@ run_pipeline() {
   echo "============================================================"
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] Start Kami Sensei News Radar (OVH Docker cron)"
   cd "${REPO_DIR}"
-  # Hard 10-minute safety cap. Close fd 9 (9>&-) so child processes never keep holding the flock descriptor.
+  # Hard 10-minute safety cap.
+  # Redirect stdin from /dev/null (fixes Docker Compose v2 hang waiting on stdin after container exit)
+  # and close fd 9 (9>&-) so child processes never keep holding the flock descriptor.
   if command -v timeout >/dev/null 2>&1; then
     timeout --signal=TERM --kill-after=15 600 \
-      docker compose "${COMPOSE_FILES[@]}" --profile radar run --rm -T --no-deps news-radar run "$@" 9>&-
+      docker compose "${COMPOSE_FILES[@]}" --profile radar run --rm -T --no-deps news-radar run "$@" < /dev/null 9>&-
   else
-    docker compose "${COMPOSE_FILES[@]}" --profile radar run --rm -T --no-deps news-radar run "$@" 9>&-
+    docker compose "${COMPOSE_FILES[@]}" --profile radar run --rm -T --no-deps news-radar run "$@" < /dev/null 9>&-
   fi
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] Zakończono pomyślnie"
 }

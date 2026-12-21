@@ -31,6 +31,8 @@ services:
   news-radar:
     profiles: ["radar"]
     init: true
+    stdin_open: false
+    tty: false
     build:
       context: ./tools/news-radar
       target: production
