@@ -34,7 +34,8 @@ services:
       context: ./tools/news-radar
       target: production
     env_file:
-      - ./tools/news-radar/.env
+      - path: ./tools/news-radar/.env
+        required: false
     environment:
       TZ: Europe/Warsaw
       REPORTS_DIR: /app/reports
