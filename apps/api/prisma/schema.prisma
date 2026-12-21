@@ -10,6 +10,7 @@ datasource db {
 enum UserRole {
   ADMIN
   EDITOR
+  STUDENT
 }
 
 enum SessionStatus {
@@ -26,15 +27,123 @@ enum ConsultationStatus {
   ARCHIVED
 }
 
+enum TrainingFormat {
+  VIDEO
+  PDF
+  MIXED
+}
+
+enum TrainingStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum VideoSourceType {
+  EMBED
+  UPLOAD
+}
+
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
+  id           String             @id @default(cuid())
+  email        String             @unique
   passwordHash String
   name         String
-  role         UserRole @default(EDITOR)
+  role         UserRole           @default(STUDENT)
+  active       Boolean            @default(true)
+  lastLoginAt  DateTime?
   posts        Post[]
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  enrollments  CourseEnrollment[]
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@index([role, active])
+}
+
+model TrainingCategory {
+  id          String           @id @default(cuid())
+  slug        String           @unique
+  name        String
+  description String?
+  sortOrder   Int              @default(0)
+  active      Boolean          @default(true)
+  trainings   OnlineTraining[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([sortOrder])
+}
+
+model OnlineTraining {
+  id               String             @id @default(cuid())
+  categoryId       String
+  category         TrainingCategory   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  slug             String             @unique
+  title            String
+  shortDescription String?
+  description      String?
+  coverImage       String?
+  pricePln         Int                @default(0)
+  format           TrainingFormat     @default(VIDEO)
+  status           TrainingStatus     @default(DRAFT)
+  sortOrder        Int                @default(0)
+  episodes         TrainingEpisode[]
+  materials        TrainingMaterial[]
+  enrollments      CourseEnrollment[]
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([categoryId, sortOrder])
+  @@index([status])
+}
+
+model TrainingEpisode {
+  id              String          @id @default(cuid())
+  trainingId      String
+  training        OnlineTraining  @relation(fields: [trainingId], references: [id], onDelete: Cascade)
+  title           String
+  description     String?
+  durationSeconds Int             @default(0)
+  sourceType      VideoSourceType @default(EMBED)
+  videoUrl        String
+  sortOrder       Int             @default(1)
+  isFreePreview   Boolean         @default(false)
+  published       Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([trainingId, sortOrder])
+}
+
+model TrainingMaterial {
+  id            String         @id @default(cuid())
+  trainingId    String
+  training      OnlineTraining @relation(fields: [trainingId], references: [id], onDelete: Cascade)
+  title         String
+  description   String?
+  fileUrl       String
+  fileName      String?
+  fileSizeBytes Int?
+  sortOrder     Int            @default(1)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([trainingId, sortOrder])
+}
+
+model CourseEnrollment {
+  id         String         @id @default(cuid())
+  userId     String
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trainingId String
+  training   OnlineTraining @relation(fields: [trainingId], references: [id], onDelete: Cascade)
+  grantedBy  String?
+  notes      String?
+  expiresAt  DateTime?
+  createdAt  DateTime       @default(now())
+
+  @@unique([userId, trainingId])
+  @@index([trainingId])
 }
 
 model Post {
@@ -75,19 +184,19 @@ model Course {
 }
 
 model TrainingSession {
-  id            String        @id @default(cuid())
-  courseId      String
-  course        Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  dateLabel     String
-  startDate     DateTime
-  endDate       DateTime?
-  city          String
-  capacity      Int           @default(8)
-  seatsTaken    Int           @default(0)
-  status        SessionStatus @default(AVAILABLE)
-  statusLabel   String?
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  id          String        @id @default(cuid())
+  courseId    String
+  course      Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  dateLabel   String
+  startDate   DateTime
+  endDate     DateTime?
+  city        String
+  capacity    Int           @default(8)
+  seatsTaken  Int           @default(0)
+  status      SessionStatus @default(AVAILABLE)
+  statusLabel String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
 
   @@index([startDate])
 }

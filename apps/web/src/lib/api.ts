@@ -1,41 +1,61 @@
-export interface PostSummary {
+export type TrainingFormatType = "VIDEO" | "PDF" | "MIXED";
+
+export interface TrainingCategorySummary {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  publishedCount: number;
+}
+
+export interface OnlineTrainingSummary {
   id: string;
   slug: string;
   title: string;
-  excerpt: string | null;
-  category: string;
-  iconName: string;
+  shortDescription: string | null;
+  description: string | null;
   coverImage: string | null;
-  readTimeMinutes: number;
-  publishedAt: string | null;
-}
-
-export interface TrainingSessionItem {
-  id: string;
-  dateLabel: string;
-  city: string;
-  status: "AVAILABLE" | "LIMITED" | "SOLD_OUT" | "CANCELLED";
-  statusLabel: string | null;
-  course: {
+  pricePln: number;
+  format: TrainingFormatType;
+  category: {
     id: string;
     slug: string;
-    title: string;
+    name: string;
   };
+  episodeCount: number;
+  materialCount: number;
+  totalDurationSeconds: number;
+  hasFreePreview: boolean;
 }
 
-export interface TrainingsResponse {
-  courses: Array<{
-    id: string;
-    slug: string;
-    badge: string;
-    title: string;
-    description: string;
-    priceEur: number;
-    featured: boolean;
-    iconName: string;
-    highlights: string[];
-  }>;
-  sessions: TrainingSessionItem[];
+export interface OnlineTrainingEpisodePublic {
+  id: string;
+  title: string;
+  description: string | null;
+  durationSeconds: number;
+  sortOrder: number;
+  isFreePreview: boolean;
+  previewSourceType: "EMBED" | "UPLOAD" | null;
+  previewVideoUrl: string | null;
+}
+
+export interface OnlineTrainingMaterialPublic {
+  id: string;
+  title: string;
+  description: string | null;
+  fileName: string | null;
+  fileSizeBytes: number | null;
+  sortOrder: number;
+}
+
+export interface OnlineTrainingDetail extends OnlineTrainingSummary {
+  episodes: OnlineTrainingEpisodePublic[];
+  materials: OnlineTrainingMaterialPublic[];
+}
+
+export interface TrainingCatalogResponse {
+  categories: TrainingCategorySummary[];
+  trainings: OnlineTrainingSummary[];
 }
 
 const API_BASE = import.meta.env.VITE_API_URL ?? "";
@@ -57,20 +77,54 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+export function formatDuration(seconds: number): string {
+  if (!seconds || seconds <= 0) return "";
+  const mins = Math.round(seconds / 60);
+  if (mins < 60) return `${mins} min`;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m > 0 ? `${h} h ${m} min` : `${h} h`;
+}
+
+export function formatPricePln(pricePln: number): string {
+  if (!pricePln || pricePln <= 0) return "Free";
+  return `${pricePln.toLocaleString("pl-PL")} PLN`;
+}
+
 export const api = {
-  getPosts: async (limit = 3): Promise<PostSummary[]> => {
-    const res = await request<{ data: PostSummary[] }>(`/api/posts?limit=${limit}`);
+  getTrainingCatalog: async (params?: {
+    category?: string;
+    format?: TrainingFormatType;
+  }): Promise<TrainingCatalogResponse> => {
+    const search = new URLSearchParams();
+    if (params?.category) search.set("category", params.category);
+    if (params?.format) search.set("format", params.format);
+    const qs = search.toString();
+    const res = await request<{ data: TrainingCatalogResponse }>(
+      `/api/trainings/catalog${qs ? `?${qs}` : ""}`
+    );
     return res.data;
   },
-  getTrainings: async (): Promise<TrainingsResponse> => {
-    const res = await request<{ data: TrainingsResponse }>("/api/trainings");
+  getTrainingBySlug: async (slug: string): Promise<OnlineTrainingDetail> => {
+    const res = await request<{ data: OnlineTrainingDetail }>(
+      `/api/trainings/catalog/${encodeURIComponent(slug)}`
+    );
     return res.data;
   },
-  createConsultation: async (payload: { email: string; source?: string }) => {
-    const res = await request<{ data: { id: string; email: string } }>("/api/consultations", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
+  createConsultation: async (payload: {
+    email: string;
+    name?: string;
+    phone?: string;
+    message?: string;
+    source?: string;
+  }) => {
+    const res = await request<{ data: { id: string; email: string } }>(
+      "/api/consultations",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    );
     return res.data;
   },
 };

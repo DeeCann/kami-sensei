@@ -30,11 +30,11 @@ const Consultation = () => {
   };
 
   return (
-    <section id="konsultacja" className="relative bg-oat py-28 lg:py-36">
+    <section id="konsultacja" className="relative bg-washi py-28 lg:py-36">
       <div className="max-w-7xl mx-auto px-6 lg:px-10 grid md:grid-cols-5 gap-12 items-center">
         <div className="md:col-span-3">
           <Reveal>
-            <SectionLabel num="08" title="Consultation" jp="（そうだん）" />
+            <SectionLabel num="07" title="Consultation" jp="（そうだん）" />
             <h2 className="font-serif text-4xl lg:text-5xl leading-tight mb-6">
               Reserve a moment
               <br />
@@ -53,7 +53,7 @@ const Consultation = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={mutation.isPending}
                 placeholder="Your email address"
-                className="flex-1 bg-washi border border-sand px-5 py-4 text-sm focus:outline-none focus:border-wood placeholder:text-walnut/40 disabled:opacity-60 transition-colors duration-300"
+                className="flex-1 bg-oat/50 border border-sand px-5 py-4 text-sm focus:outline-none focus:border-wood placeholder:text-walnut/40 disabled:opacity-60 transition-colors duration-300"
               />
               <button
                 type="submit"

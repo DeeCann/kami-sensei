@@ -7,7 +7,6 @@ import Ingredients from "@/components/Home/Ingredients";
 import Training from "@/components/Home/Training";
 import HeadSpa from "@/components/Home/HeadSpa";
 import Tools from "@/components/Home/Tools";
-import Journal from "@/components/Home/Journal";
 import Consultation from "@/components/Home/Consultation";
 import Footer from "@/components/Home/Footer";
 
@@ -22,7 +21,6 @@ const Home = () => (
     <Training />
     <HeadSpa />
     <Tools />
-    <Journal />
     <Consultation />
     <Footer />
   </>

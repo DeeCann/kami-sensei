@@ -6,9 +6,14 @@ services:
     environment:
       NODE_ENV: production
       API_PORT: 4000
-      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://kamisensei.com,https://www.kamisensei.com,http://localhost:8080}
       DATABASE_URL: postgresql://${POSTGRES_USER:-kami_sensei}:${POSTGRES_PASSWORD:-kami_sensei_dev_password}@postgres:5432/${POSTGRES_DB:-kami_sensei}?schema=public
-    volumes: !reset []
+      JWT_SECRET: ${JWT_SECRET:-kami_sensei_dev_jwt_secret_change_in_prod}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@kamisensei.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-KamiSensei2026!}
+      UPLOAD_DIR: /app/uploads
+    volumes: !override
+      - kami_sensei_uploads:/app/uploads
 
   web:
     build:
@@ -20,3 +25,21 @@ services:
     depends_on:
       api:
         condition: service_healthy
+
+  # Private background news-radar CLI (ZERO exposed ports, NOT routed by Nginx / kami-sensei.co).
+  # Invoked once daily via host cron: tools/news-radar/scripts/run-ovh-cron.sh
+  news-radar:
+    profiles: ["radar"]
+    build:
+      context: ./tools/news-radar
+      target: production
+    env_file:
+      - ./tools/news-radar/.env
+    environment:
+      TZ: Europe/Warsaw
+      REPORTS_DIR: /app/reports
+    volumes:
+      - ./tools/news-radar/data:/app/data
+      - ./tools/news-radar/reports:/app/reports
+      - ./tools/news-radar/config/sources.json:/app/config/sources.json:ro
+    restart: "no"

@@ -26,11 +26,16 @@ services:
       API_PORT: 4000
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5180}
       DATABASE_URL: postgresql://${POSTGRES_USER:-kami_sensei}:${POSTGRES_PASSWORD:-kami_sensei_dev_password}@postgres:5432/${POSTGRES_DB:-kami_sensei}?schema=public
+      JWT_SECRET: ${JWT_SECRET:-kami_sensei_dev_jwt_secret_change_in_prod}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@kamisensei.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-KamiSensei2026!}
+      UPLOAD_DIR: /app/uploads
     ports:
       - "${API_PORT:-4000}:4000"
     volumes:
       - ./apps/api/src:/app/src
       - ./apps/api/prisma:/app/prisma
+      - kami_sensei_uploads:/app/uploads
     depends_on:
       postgres:
         condition: service_healthy
@@ -60,3 +65,4 @@ services:
 
 volumes:
   kami_sensei_pgdata:
+  kami_sensei_uploads:

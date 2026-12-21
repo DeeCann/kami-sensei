@@ -19,6 +19,11 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
+# News Radar runtime outputs & state
+tools/news-radar/reports/
+tools/news-radar/data/
+tools/news-radar/logs/
+
 # Archives
 *.zip
 

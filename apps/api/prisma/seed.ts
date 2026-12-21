@@ -1,10 +1,37 @@
 import "dotenv/config";
-import { PrismaClient, SessionStatus } from "@prisma/client";
+import bcrypt from "bcryptjs";
+import {
+  PrismaClient,
+  SessionStatus,
+  TrainingFormat,
+  TrainingStatus,
+  UserRole,
+  VideoSourceType,
+} from "@prisma/client";
 
 const prisma = new PrismaClient();
 
 async function main() {
   console.log("Seeding Kami Sensei database...");
+
+  // 0. Default admin user (created only if no admin exists yet)
+  const adminEmail = (process.env.ADMIN_EMAIL || "admin@kamisensei.com").trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD || "KamiSensei2026!";
+
+  const existingAdmin = await prisma.user.findUnique({ where: { email: adminEmail } });
+  if (!existingAdmin) {
+    const passwordHash = await bcrypt.hash(adminPassword, 12);
+    await prisma.user.create({
+      data: {
+        email: adminEmail,
+        name: "Administrator Kami Sensei",
+        passwordHash,
+        role: UserRole.ADMIN,
+        active: true,
+      },
+    });
+    console.log(`Created default admin account: ${adminEmail}`);
+  }
 
   // 1. Journal posts (matching the initial UX Pilot design)
   const posts = [
@@ -54,7 +81,7 @@ async function main() {
     });
   }
 
-  // 2. Courses & Upcoming Training Sessions
+  // 2. In-person Academy Courses & Upcoming Training Sessions
   const courses = [
     {
       slug: "trichology-in-practice",
@@ -156,7 +183,130 @@ async function main() {
     });
   }
 
-  // 3. Default site settings
+  // 3. E-learning Categories & Starter Online Trainings (seeded only if empty)
+  const existingCategories = await prisma.trainingCategory.count();
+  if (existingCategories === 0) {
+    const categoriesData = [
+      {
+        slug: "podstawy-trychologii",
+        name: "Podstawy trychologii",
+        description: "Anatomia skóry głowy, trichoskopia oraz rozpoznawanie najczęstszych problemów.",
+        sortOrder: 1,
+      },
+      {
+        slug: "rytualy-i-masaz-kansa",
+        name: "Rytuały i masaż Kansa",
+        description: "Japońskie techniki masażu skóry głowy, Head Spa i praca z oddechem.",
+        sortOrder: 2,
+      },
+      {
+        slug: "kosmetologia-naturalna",
+        name: "Kosmetologia naturalna",
+        description: "Dobór naturalnych szamponów, wcierek, hydrolatów i analiza składów INCI.",
+        sortOrder: 3,
+      },
+      {
+        slug: "praktyka-gabinetowa",
+        name: "Praktyka gabinetowa i narzędzia",
+        description: "Praca z kamerą trychologiczną, protokoły konsultacyjne i prowadzenie klienta.",
+        sortOrder: 4,
+      },
+    ];
+
+    const createdCategories = new Map<string, string>();
+    for (const cat of categoriesData) {
+      const created = await prisma.trainingCategory.create({ data: cat });
+      createdCategories.set(cat.slug, created.id);
+    }
+
+    const ritualCategoryId = createdCategories.get("rytualy-i-masaz-kansa")!;
+    const trichologyCategoryId = createdCategories.get("podstawy-trychologii")!;
+
+    await prisma.onlineTraining.create({
+      data: {
+        categoryId: ritualCategoryId,
+        slug: "japonski-rytual-head-spa-online",
+        title: "Japoński rytuał Head Spa – kurs wideo",
+        shortDescription: "Kompletny protokół dwugodzinnego rytuału Head Spa rozbity na praktyczne odcinki.",
+        description:
+          "Szkolenie elektroniczne w formie nagrań wideo krok po kroku. Poznasz sekwencję oczyszczania, masażu skóry głowy i karku oraz dobór olejków.",
+        pricePln: 490,
+        format: TrainingFormat.MIXED,
+        status: TrainingStatus.PUBLISHED,
+        sortOrder: 1,
+        episodes: {
+          create: [
+            {
+              title: "Wprowadzenie do filozofii Nagomi i przygotowanie stanowiska",
+              description: "Omówienie narzędzi, temperatury wody, aromaterapii i przygotowania klienta.",
+              durationSeconds: 740,
+              sourceType: VideoSourceType.EMBED,
+              videoUrl: "https://player.vimeo.com/video/76979871",
+              sortOrder: 1,
+              isFreePreview: true,
+            },
+            {
+              title: "Etap I: Delikatne oczyszczanie i peeling enzymatyczny",
+              description: "Technika aplikacji peelingu ryżowego bez naruszania bariery hydrolipidowej.",
+              durationSeconds: 1120,
+              sourceType: VideoSourceType.EMBED,
+              videoUrl: "https://player.vimeo.com/video/76979871",
+              sortOrder: 2,
+              isFreePreview: false,
+            },
+            {
+              title: "Etap II: Masaż Kansa – punkty uciskowe i rytm dłoni",
+              description: "Szczegółowa prezentacja sekwencji ruchów na skroniach, czubku głowy i obręczy barkowej.",
+              durationSeconds: 1485,
+              sourceType: VideoSourceType.EMBED,
+              videoUrl: "https://player.vimeo.com/video/76979871",
+              sortOrder: 3,
+              isFreePreview: false,
+            },
+          ],
+        },
+        materials: {
+          create: [
+            {
+              title: "Checklista przygotowania gabinetu Head Spa (PDF)",
+              description: "Lista produktów, ręczników i temperatur do wydruku przed zabiegiem.",
+              fileUrl: "https://kamisensei.com/materials/head-spa-checklista.pdf",
+              fileName: "head-spa-checklista.pdf",
+              sortOrder: 1,
+            },
+          ],
+        },
+      },
+    });
+
+    await prisma.onlineTraining.create({
+      data: {
+        categoryId: trichologyCategoryId,
+        slug: "atlas-trichoskopii-skrypt-pdf",
+        title: "Atlas podstawowej trichoskopii – kompendium PDF",
+        shortDescription: "Bogato ilustrowany skrypt PDF do pracy z kamerą trychologiczną w gabinecie.",
+        description:
+          "Zestaw kart diagnostycznych i opisów najczęstszych zmian skóry głowy do pobrania w formacie PDF.",
+        pricePln: 190,
+        format: TrainingFormat.PDF,
+        status: TrainingStatus.DRAFT,
+        sortOrder: 1,
+        materials: {
+          create: [
+            {
+              title: "Kompendium trichoskopii – wydanie 2026 (PDF)",
+              description: "64 strony opracowania z opisami przypadków i schematem wywiadu.",
+              fileUrl: "https://kamisensei.com/materials/atlas-trichoskopii.pdf",
+              fileName: "atlas-trichoskopii.pdf",
+              sortOrder: 1,
+            },
+          ],
+        },
+      },
+    });
+  }
+
+  // 4. Default site settings
   await prisma.siteSetting.upsert({
     where: { key: "booking" },
     update: {},

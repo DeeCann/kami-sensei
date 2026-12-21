@@ -19,6 +19,12 @@
     "docker:up:d": "docker compose up --build -d",
     "docker:down": "docker compose down",
     "docker:prod:up": "docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d",
-    "docker:prod:down": "docker compose -f docker-compose.yml -f docker-compose.prod.yml down"
+    "docker:prod:down": "docker compose -f docker-compose.yml -f docker-compose.prod.yml down",
+    "radar:run": "npm --prefix tools/news-radar run run",
+    "radar:demo": "npm --prefix tools/news-radar run demo",
+    "radar:daemon": "npm --prefix tools/news-radar run daemon",
+    "radar:check": "npm --prefix tools/news-radar run check",
+    "radar:upload": "npm --prefix tools/news-radar run upload",
+    "radar:gdrive-auth": "npm --prefix tools/news-radar run gdrive-auth"
   }
 }

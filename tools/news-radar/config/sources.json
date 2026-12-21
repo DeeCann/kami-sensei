@@ -1,0 +1,173 @@
+{
+  "markets": {
+    "poland": {
+      "label": "Polska",
+      "googleNews": {
+        "hl": "pl",
+        "gl": "PL",
+        "ceid": "PL:pl",
+        "queries": [
+          {
+            "topicHint": "trychologia",
+            "query": "trychologia OR trycholog OR \"leczenie włosów\" OR \"wypadanie włosów\" badania"
+          },
+          {
+            "topicHint": "head-spa",
+            "query": "\"head spa\" OR \"japońskie head spa\" OR \"rytuał skóry głowy\""
+          },
+          {
+            "topicHint": "dermatologia-skory-glowy",
+            "query": "dermatologia (\"skóra głowy\" OR \"skóry głowy\" OR łysienie OR trichoskopia OR łojotokowe)"
+          },
+          {
+            "topicHint": "sprzet-i-kamery",
+            "query": "\"kamera trychologiczna\" OR trichoskop OR \"urządzenie trychologiczne\" OR \"sprzęt trychologiczny\" OR \"myjnia head spa\""
+          },
+          {
+            "topicHint": "produkty-naturalne",
+            "query": "(\"naturalne kosmetyki do włosów\" OR \"wcierka do skóry głowy\" OR \"szampon trychologiczny\" OR \"peeling trychologiczny\") nowość OR premiera"
+          }
+        ]
+      },
+      "rssFeeds": [
+        {
+          "name": "Wiadomości Kosmetyczne (PL)",
+          "url": "https://www.wiadomoscikosmetyczne.pl/rss",
+          "topicHint": "produkty-naturalne",
+          "filterByKeywords": true
+        },
+        {
+          "name": "Biotechnologia.pl",
+          "url": "https://biotechnologia.pl/rss",
+          "topicHint": "badania",
+          "filterByKeywords": true
+        }
+      ],
+      "geminiSearchPrompts": [
+        "Wyszukaj najnowsze polskie wiadomości, premiery, artykuły branżowe i badania z ostatnich dni na temat trychologii, leczenia wypadania włosów, łysienia i pielęgnacji skóry głowy w Polsce. Zwróć tylko realne, aktualne publikacje z polskim rynkiem.",
+        "Wyszukaj najnowsze informacje z Polski o Head Spa (japońskie Head Spa), nowych metodach zabiegowych na skórę głowy, urządzeniach trychologicznych, kamerach/wideotrychoskopach oraz nowych naturalnych kosmetykach do włosów i skóry głowy dostępnych w Polsce.",
+        "Wyszukaj najnowsze polskie newsy z dermatologii dotyczące WYŁĄCZNIE głowy, skóry głowy i włosów (np. łysienie androgenowe/plackowate, ŁZS skóry głowy, trichoskopia, mikrobiom skóry głowy, sprzęt dermatologiczny do skóry głowy). Całkowicie ignoruj dermatologię twarzy i ciała."
+      ]
+    },
+    "japan": {
+      "label": "Japonia",
+      "googleNews": {
+        "hl": "ja",
+        "gl": "JP",
+        "ceid": "JP:ja",
+        "queries": [
+          {
+            "topicHint": "head-spa",
+            "query": "ヘッドスパ OR 頭浸浴 OR \"ドライヘッドスパ\" 新製品 OR トレンド"
+          },
+          {
+            "topicHint": "trychologia",
+            "query": "頭皮ケア OR 毛髪研究 OR 育毛 研究 OR 薄毛治療 新技術"
+          },
+          {
+            "topicHint": "dermatologia-skory-glowy",
+            "query": "皮膚科 (頭皮 OR 脱毛症 OR 毛包 OR 頭皮マイクロバイオーム)"
+          },
+          {
+            "topicHint": "sprzet-i-kamery",
+            "query": "(マイクロスコープ 頭皮) OR (美容機器 頭皮) OR (タカラベルモント ヘッドスパ) OR (マイクロバブル 頭皮)"
+          },
+          {
+            "topicHint": "produkty-naturalne",
+            "query": "(オーガニック シャンプー 発売) OR (ボタニカル スカルプケア 新作) OR (天然由来 頭皮ケア)"
+          }
+        ]
+      },
+      "rssFeeds": [
+        {
+          "name": "PR TIMES Hair & Scalp (JP)",
+          "url": "https://prtimes.jp/index.rdf",
+          "topicHint": "head-spa",
+          "filterByKeywords": true
+        },
+        {
+          "name": "WWD Japan Beauty",
+          "url": "https://www.wwdjapan.com/feed",
+          "topicHint": "produkty-naturalne",
+          "filterByKeywords": true
+        }
+      ],
+      "geminiSearchPrompts": [
+        "Search recent Japanese news (in Japanese: ヘッドスパ, 頭浸浴, 頭皮ケア, タカラベルモント, ReFa, マイクロバブル, ナノミスト) about Head Spa innovations, new Japanese Head Spa equipment, wash units, scalp cameras/microscopes, and salon techniques released or trending in Japan recently.",
+        "Search recent Japanese hair science, trichology, and scalp-only dermatology news (毛髪研究, 育毛, 脱毛症, 皮膚科 頭皮, 資生堂 毛髪, 花王 頭皮, ロート製薬 頭皮, ミルボン 頭皮) including university or R&D breakthroughs on hair follicles, scalp microbiome, and alopecia.",
+        "Search recent Japanese launches of natural, botanical, or organic scalp care and hair care products (オーガニック シャンプー, ボタニカル 頭皮ケア, スカルプセラム 新作) that consumers or specialists can buy and test."
+      ]
+    },
+    "world": {
+      "label": "Świat",
+      "googleNews": {
+        "hl": "en",
+        "gl": "US",
+        "ceid": "US:en",
+        "queries": [
+          {
+            "topicHint": "trychologia",
+            "query": "trichology OR \"hair loss treatment\" OR \"hair follicle regeneration\" OR \"alopecia\" breakthrough"
+          },
+          {
+            "topicHint": "head-spa",
+            "query": "\"head spa\" OR \"japanese head spa\" equipment OR treatment OR trend"
+          },
+          {
+            "topicHint": "dermatologia-skory-glowy",
+            "query": "dermatology (scalp OR alopecia OR trichoscopy OR \"hair loss\" OR \"scalp microbiome\")"
+          },
+          {
+            "topicHint": "sprzet-i-kamery",
+            "query": "trichoscopy OR \"scalp camera\" OR \"hair diagnostic device\" OR \"AI scalp analysis\" OR \"scalp LED\""
+          },
+          {
+            "topicHint": "produkty-naturalne",
+            "query": "(\"natural scalp care\" OR \"botanical hair care\" OR \"clean scalp serum\") launch OR innovation"
+          }
+        ]
+      },
+      "rssFeeds": [
+        {
+          "name": "Dermatology Times",
+          "url": "https://www.dermatologytimes.com/rss",
+          "topicHint": "dermatologia-skory-glowy",
+          "filterByKeywords": true
+        },
+        {
+          "name": "CosmeticsDesign Europe",
+          "url": "https://www.cosmeticsdesign-europe.com/arc/outboundfeeds/rss/?outputType=xml",
+          "topicHint": "produkty-naturalne",
+          "filterByKeywords": true
+        },
+        {
+          "name": "ScienceDaily Hair & Scalp",
+          "url": "https://www.sciencedaily.com/rss/health_medicine/hair_loss.xml",
+          "topicHint": "badania",
+          "filterByKeywords": false
+        }
+      ],
+      "geminiSearchPrompts": [
+        "Search the latest global news (outside Poland and Japan) on trichology breakthroughs, new hair loss / alopecia clinical trials, hair follicle regeneration, and scalp microbiome science.",
+        "Search the latest international news on Head Spa trends, new trichology and scalp dermatology diagnostic equipment, digital trichoscopes / scalp cameras, AI scalp scanners, and phototherapy/micro-bubble devices.",
+        "Search the latest international launches of natural, botanical, or clean-beauty scalp and hair care products and scalp-specific dermatology news (strictly scalp/head/hair ONLY — exclude general face/body dermatology)."
+      ]
+    }
+  },
+  "pubmed": {
+    "enabled": true,
+    "maxResults": 12,
+    "lookbackDays": 21,
+    "query": "(trichology[Title/Abstract] OR trichoscopy[Title/Abstract] OR \"scalp microbiome\"[Title/Abstract] OR \"hair follicle regeneration\"[Title/Abstract] OR \"androgenetic alopecia\"[Title/Abstract] OR \"alopecia areata\"[Title/Abstract] OR \"seborrheic dermatitis\"[Title/Abstract] AND scalp[Title/Abstract]) AND (\"hasabstract\"[text])"
+  },
+  "relevanceKeywords": {
+    "include": [
+      "trycholog", "włos", "skóra głowy", "skóry głowy", "łysien", "łupież", "head spa", "trichoskop", "mieszków włos", "wcierk", "szampon", "peeling skóry głowy",
+      "ヘッドスパ", "頭浸浴", "頭皮", "毛髪", "育毛", "薄毛", "脱毛", "シャンプー", "スカルプ", "ヘアケア", "マイクロスコープ", "毛包",
+      "tricholog", "scalp", "hair", "alopecia", "follicle", "trichoscop", "head spa", "dandruff", "seborrheic", "shampoo", "haircare", "minoxidil", "finasteride", "exosome"
+    ],
+    "excludeIfOnly": [
+      "botox", "rhinoplasty", "lip filler", "acne vulgaris", "melanoma on leg", "nail fungus", "onychomycosis", "cellulite", "breast augmentation"
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "@kami-sensei/news-radar",
+  "version": "1.0.0",
+  "description": "Codzienny radar newsów: trychologia, Head Spa, dermatologia skóry głowy, sprzęt i naturalna pielęgnacja (Polska, Japonia, Świat)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "run": "tsc && node dist/index.js run",
+    "daemon": "tsc && node dist/index.js daemon",
+    "demo": "tsc && node dist/index.js demo",
+    "check": "tsc && node dist/index.js check",
+    "radar:run": "tsc && node dist/index.js run",
+    "radar:daemon": "tsc && node dist/index.js daemon",
+    "radar:demo": "tsc && node dist/index.js demo",
+    "radar:check": "tsc && node dist/index.js check",
+    "radar:upload": "tsc && node dist/index.js upload",
+    "upload": "tsc && node dist/index.js upload",
+    "radar:gdrive-auth": "tsc && node dist/index.js gdrive-auth",
+    "gdrive-auth": "tsc && node dist/index.js gdrive-auth",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/index.js run"
+  },
+  "dependencies": {
+    "@google/genai": "^1.30.0",
+    "cheerio": "^1.0.0",
+    "dotenv": "^16.4.7",
+    "fast-xml-parser": "^4.5.0",
+    "node-cron": "^3.0.3",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/node-cron": "^3.0.11",
+    "tsx": "^4.19.2",
+    "typescript": "^5.8.3"
+  }
+}
