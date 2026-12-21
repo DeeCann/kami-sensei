@@ -501,25 +501,34 @@ async function main() {
   switch (opts.command) {
     case "check":
       runCheck(config);
-      break;
+      process.exit(process.exitCode ?? 0);
     case "demo":
       runDemo(config);
-      break;
+      process.exit(process.exitCode ?? 0);
     case "upload":
       await runUpload(config, opts.uploadDate);
-      break;
+      process.exit(process.exitCode ?? 0);
     case "gdrive-auth":
       await runGdriveOAuthSetup(config);
-      break;
+      process.exit(process.exitCode ?? 0);
     case "daemon":
       await runDaemon(config, opts);
       break;
     case "run":
     default:
       await runDailyScan(config, opts);
-      break;
+      process.exit(process.exitCode ?? 0);
   }
 }
+
+process.on("SIGINT", () => {
+  logger.warn("Przerwano przez SIGINT.");
+  process.exit(130);
+});
+process.on("SIGTERM", () => {
+  logger.warn("Przerwano przez SIGTERM.");
+  process.exit(143);
+});
 
 main().catch((err) => {
   logger.error(err instanceof Error ? err.stack || err.message : String(err));

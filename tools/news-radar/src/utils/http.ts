@@ -14,27 +14,33 @@ export async function fetchText(
   options: { timeoutMs?: number; headers?: Record<string, string> } = {}
 ): Promise<FetchTextResult> {
   const timeoutMs = options.timeoutMs ?? 12_000;
-  const response = await fetch(url, {
-    method: "GET",
-    redirect: "follow",
-    signal: AbortSignal.timeout(timeoutMs),
-    headers: {
-      "User-Agent": DEFAULT_USER_AGENT,
-      Accept:
-        "text/html,application/xhtml+xml,application/xml;q=0.9,application/rss+xml;q=0.9,*/*;q=0.8",
-      "Accept-Language": "pl,ja;q=0.9,en-US;q=0.8,en;q=0.7",
-      ...options.headers,
-    },
-  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, {
+      method: "GET",
+      redirect: "follow",
+      signal: controller.signal,
+      headers: {
+        "User-Agent": DEFAULT_USER_AGENT,
+        Accept:
+          "text/html,application/xhtml+xml,application/xml;q=0.9,application/rss+xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "pl,ja;q=0.9,en-US;q=0.8,en;q=0.7",
+        ...options.headers,
+      },
+    });
 
-  const text = await response.text();
-  return {
-    ok: response.ok,
-    status: response.status,
-    finalUrl: response.url || url,
-    contentType: response.headers.get("content-type") ?? "",
-    text,
-  };
+    const text = await response.text();
+    return {
+      ok: response.ok,
+      status: response.status,
+      finalUrl: response.url || url,
+      contentType: response.headers.get("content-type") ?? "",
+      text,
+    };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /**

@@ -15,33 +15,49 @@ mkdir -p "${LOG_DIR}" "${TOOL_DIR}/data" "${TOOL_DIR}/reports"
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${PATH}"
 
 if [[ ! -f "${TOOL_DIR}/.env" ]]; then
-  echo "[$(date '+%Y-%m-%d %H:%M:%S')] BŁĄD: brak pliku ${TOOL_DIR}/.env" >> "${LOG_DIR}/radar-error.log"
+  echo "[$(date '+%Y-%m-%d %H:%M:%S')] BŁĄD: brak pliku ${TOOL_DIR}/.env" | tee -a "${LOG_DIR}/radar-error.log" >&2
   exit 1
 fi
+
+LOG_FILE="${LOG_DIR}/radar-$(date +%Y-%m-%d).log"
 
 # Prevent overlapping runs
 if command -v flock >/dev/null 2>&1; then
   exec 9>"${LOCK_FILE}"
   if ! flock -n 9; then
-    echo "[$(date '+%Y-%m-%d %H:%M:%S')] Poprzednie uruchomienie nadal trwa — pomijam." >> "${LOG_DIR}/radar-$(date +%Y-%m-%d).log"
+    MSG="[$(date '+%Y-%m-%d %H:%M:%S')] Poprzednie uruchomienie nadal trwa — pomijam."
+    echo "${MSG}" >> "${LOG_FILE}"
+    [[ -t 1 ]] && echo "${MSG}"
     exit 0
   fi
 fi
-
-LOG_FILE="${LOG_DIR}/radar-$(date +%Y-%m-%d).log"
 
 COMPOSE_FILES=(-f docker-compose.yml -f docker-compose.prod.yml)
 if [[ -f "${REPO_DIR}/docker-compose.ovh.yml" ]]; then
   COMPOSE_FILES+=(-f docker-compose.ovh.yml)
 fi
 
-{
+run_pipeline() {
   echo "============================================================"
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] Start Kami Sensei News Radar (OVH Docker cron)"
   cd "${REPO_DIR}"
-  docker compose "${COMPOSE_FILES[@]}" --profile radar run --rm --no-deps news-radar run "$@"
+  # Hard 10-minute safety cap + --init so Ctrl+C / SIGTERM cleanly terminates Node PID 1
+  if command -v timeout >/dev/null 2>&1; then
+    timeout --signal=TERM --kill-after=15 600 \
+      docker compose "${COMPOSE_FILES[@]}" --profile radar run --rm --init -T --no-deps news-radar run "$@"
+  else
+    docker compose "${COMPOSE_FILES[@]}" --profile radar run --rm --init -T --no-deps news-radar run "$@"
+  fi
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] Zakończono pomyślnie"
-} >> "${LOG_FILE}" 2>&1
+}
+
+# When invoked interactively from SSH, mirror output live to terminal AND log file;
+# when invoked by cron (no TTY), write cleanly to log file only.
+if [[ -t 1 ]]; then
+  run_pipeline "$@" 2>&1 | tee -a "${LOG_FILE}"
+else
+  run_pipeline "$@" >> "${LOG_FILE}" 2>&1
+fi
 
 # Prune logs older than 30 days
 find "${LOG_DIR}" -name 'radar-*.log' -type f -mtime +30 -delete 2>/dev/null || true

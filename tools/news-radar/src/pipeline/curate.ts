@@ -1,6 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import {
+  CuratedItemFromAI,
   CuratedItemFromAISchema,
   CuratedNewsItem,
   MARKET_META,
@@ -16,6 +17,53 @@ const CurationResponseSchema = z.object({
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function containsJapaneseScript(text: string): boolean {
+  // Hiragana (\u3040-\u309F), Katakana (\u30A0-\u30FF), CJK Ideographs (\u4E00-\u9FFF)
+  return /[\u3040-\u30FF\u4E00-\u9FFF]/.test(text);
+}
+
+function itemNeedsPolishTranslation(item: CuratedItemFromAI): boolean {
+  return (
+    containsJapaneseScript(item.titlePl) ||
+    containsJapaneseScript(item.keyTakeawayPl) ||
+    containsJapaneseScript(item.videoScriptPl) ||
+    containsJapaneseScript(item.socialPostPl)
+  );
+}
+
+async function forceTranslateItemsToPolish(
+  ai: GoogleGenAI,
+  model: string,
+  items: CuratedItemFromAI[]
+): Promise<CuratedItemFromAI[]> {
+  const prompt = [
+    "Przetłumacz i zredaguj poniższe elementy JSON na naturalny, profesjonalny JĘZYK POLSKI.",
+    "KRYTYCZNA ZASADA: W polach titlePl, keyTakeawayPl, videoScriptPl oraz socialPostPl NIE MOŻE BYĆ ANI JEDNEGO ZNAKU JAPOŃSKIEGO (zero hiragany, katakany, kanji) ani zdań po angielsku!",
+    "Zachowaj dokładne wartości candidateId, category, originalLanguage, relevanceScore oraz format JSON.",
+    "Skrypt wideo (videoScriptPl) musi mieć 55–68 słów po polsku (ok. 24–29 sekund czytania na głos).",
+    "",
+    "Zwróć WYŁĄCZNIE poprawny JSON: { \"selected\": [ ... ] }",
+    "",
+    JSON.stringify({ selected: items }, null, 2),
+  ].join("\n");
+
+  const response = await ai.models.generateContent({
+    model,
+    contents: prompt,
+    config: {
+      systemInstruction:
+        "Jesteś polskim tłumaczem i redaktorem branży trychologicznej / Head Spa. Zawsze odpowiadasz WYŁĄCZNIE po polsku w poprawnym JSON.",
+      responseMimeType: "application/json",
+      temperature: 0.25,
+    },
+  });
+
+  const parsed = CurationResponseSchema.parse(
+    JSON.parse(extractJsonFromText(response.text ?? ""))
+  );
+  return parsed.selected;
 }
 
 function isTransientError(msg: string): boolean {
@@ -120,6 +168,8 @@ export async function curateMarketNews(
     "",
     "LISTA KANDYDATÓW (JSON):",
     JSON.stringify(compactCandidates, null, 2),
+    "",
+    "PRZYPOMNIENIE KOŃCOWE (OBOWIĄZKOWE): Wszystkie wygenerowane pola (titlePl, keyTakeawayPl, videoScriptPl, socialPostPl, hashtags) MUSZĄ być napisane WYŁĄCZNIE PO POLSKU — nawet jeśli 100% kandydatów powyżej jest po japońsku lub angielsku! Zero znaków japońskich w wyniku!",
   ].join("\n");
 
   const modelsToTry = Array.from(new Set([model, ...fallbackModels]));
@@ -174,10 +224,31 @@ export async function curateMarketNews(
     const jsonText = extractJsonFromText(responseText);
     const parsed = CurationResponseSchema.parse(JSON.parse(jsonText));
 
+    // Guardrail: lightweight models can occasionally drift into Japanese when all inputs are Japanese.
+    // Detect any CJK/Kana characters in Polish output fields and force a dedicated Polish translation pass.
+    let selectedItems = parsed.selected;
+    const untranslated = selectedItems.filter(itemNeedsPolishTranslation);
+    if (untranslated.length > 0) {
+      logger.warn(
+        `[AI Kuracja/${meta.label}] Wykryto ${untranslated.length} nieprzetłumaczonych wpisów (znaki JP) — uruchamiam automatyczną korektę tłumaczenia na PL...`
+      );
+      try {
+        const translated = await forceTranslateItemsToPolish(ai, usedModel, untranslated);
+        const translatedById = new Map(translated.map((t) => [t.candidateId, t]));
+        selectedItems = selectedItems.map((orig) => {
+          const fixed = translatedById.get(orig.candidateId);
+          return fixed && !itemNeedsPolishTranslation(fixed) ? fixed : orig;
+        });
+      } catch (trErr) {
+        const trMsg = trErr instanceof Error ? trErr.message : String(trErr);
+        warnings.push(`Korekta tłumaczenia PL (${meta.label}) nie powiodła się: ${trMsg}`);
+      }
+    }
+
     const curated: CuratedNewsItem[] = [];
     const usedIds = new Set<string>();
 
-    for (const item of parsed.selected) {
+    for (const item of selectedItems) {
       if (usedIds.has(item.candidateId)) continue;
       const sourceCandidate = candidateMap.get(item.candidateId);
       if (!sourceCandidate) continue;

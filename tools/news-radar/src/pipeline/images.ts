@@ -20,6 +20,8 @@ const BLOCKED_IMAGE_PATTERNS = [
   /googleusercontent\.com\/s2\/favicons/i,
   /gstatic\.com\/.*logo/i,
   /favicon/i,
+  /no[-_]?image/i,
+  /placeholder/i,
   /sprite/i,
   /1x1/i,
   /pixel/i,
@@ -156,11 +158,13 @@ async function downloadImageFile(
   fileBaseName: string,
   referer: string
 ): Promise<DownloadedImage | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12_000);
   try {
     const res = await fetch(imageUrl, {
       method: "GET",
       redirect: "follow",
-      signal: AbortSignal.timeout(12_000),
+      signal: controller.signal,
       headers: {
         "User-Agent": DEFAULT_USER_AGENT,
         Accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
@@ -193,6 +197,8 @@ async function downloadImageFile(
     };
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
