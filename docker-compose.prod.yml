@@ -30,6 +30,7 @@ services:
   # Invoked once daily via host cron: tools/news-radar/scripts/run-ovh-cron.sh
   news-radar:
     profiles: ["radar"]
+    init: true
     build:
       context: ./tools/news-radar
       target: production
