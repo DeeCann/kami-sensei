@@ -38,7 +38,7 @@ const PrivacyPolicy = () => (
             Privacy Policy
           </h1>
           <p className="text-sm text-walnut/65">
-            Last updated: December 21, 2026 · Applies to Kami Sensei (kami-sensei.co)
+            Last updated: December 21, 2026 · Applies to Kami Sensei (kamisensei.com)
           </p>
         </div>
       </section>
@@ -49,7 +49,7 @@ const PrivacyPolicy = () => (
             <h2 className="font-serif text-2xl text-walnut">1. Data Controller</h2>
             <p>
               The administrator of personal data processed through the Kami Sensei website
-              (<strong>kami-sensei.co</strong>) and Kami Sensei Academy online services is{" "}
+              (<strong>kamisensei.com</strong>) and Kami Sensei Academy online services is{" "}
               <strong>Kami Sensei</strong> (contact email:{" "}
               <a href="mailto:hello@kamisensei.pl" className="underline hover:text-wood">
                 hello@kamisensei.pl
