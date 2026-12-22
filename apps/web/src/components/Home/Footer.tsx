@@ -1,5 +1,7 @@
 import { Instagram, Linkedin } from "lucide-react";
 import { Link } from "react-router-dom";
+import logoSymbolCream from "@/assets/logo-symbol-cream.png";
+import logoWordmarkCream from "@/assets/logo-wordmark-cream.png";
 import { Reveal } from "@/components/Motion";
 
 const Footer = () => (
@@ -7,8 +9,8 @@ const Footer = () => (
     <div className="max-w-7xl mx-auto px-6 lg:px-10 flex flex-col md:flex-row justify-between gap-10 items-start md:items-center">
       <Reveal delay={0}>
         <Link to="/" className="flex items-center gap-4">
-          <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/script_ks_symbol_cream_8ec7f7c1930bb635.png" alt="Kami Sensei logo mark" className="h-14 w-auto" />
-          <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/script_ks_wordmark_cream_4c613c1667c9c573.png" alt="Kami Sensei" className="h-4 w-auto" />
+          <img src={logoSymbolCream} alt="Kami Sensei logo mark" className="h-14 w-auto" />
+          <img src={logoWordmarkCream} alt="Kami Sensei" className="h-4 w-auto" />
         </Link>
       </Reveal>
       <Reveal delay={0.1}>

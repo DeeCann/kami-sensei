@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import logoSymbolGreen from "@/assets/logo-symbol-green.png";
+import logoWordmarkGreen from "@/assets/logo-wordmark-green.png";
 import Footer from "@/components/Home/Footer";
 import { PurchaseDialog } from "@/components/Trainings/PurchaseDialog";
 import {
@@ -54,12 +56,12 @@ const TrainingDetail = () => {
         <div className="max-w-7xl mx-auto px-6 lg:px-10 h-20 flex items-center justify-between gap-6">
           <Link to="/" className="flex items-center gap-3 group">
             <img
-              src="https://storage.googleapis.com/uxpilot-auth.appspot.com/script_ks_symbol_green_0737ee16602d74c3.png"
+              src={logoSymbolGreen}
               alt="Kami Sensei"
               className="h-11 w-auto"
             />
             <img
-              src="https://storage.googleapis.com/uxpilot-auth.appspot.com/script_ks_wordmark_green_1119d2daae310cbb.png"
+              src={logoWordmarkGreen}
               alt="Kami Sensei"
               className="h-4 w-auto hidden sm:block"
             />

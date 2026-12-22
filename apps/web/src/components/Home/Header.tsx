@@ -1,6 +1,8 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import logoSymbolGreen from "@/assets/logo-symbol-green.png";
+import logoWordmarkGreen from "@/assets/logo-wordmark-green.png";
 import { ZEN_EASE } from "@/components/Motion";
 
 const items = [
@@ -43,12 +45,12 @@ const Header = () => {
         <div className="max-w-7xl mx-auto px-6 lg:px-10 h-24 flex items-center justify-between gap-4">
           <a href="#" className="flex items-center gap-3.5 group shrink-0" aria-label="Kami Sensei">
             <img
-              src="https://storage.googleapis.com/uxpilot-auth.appspot.com/script_ks_symbol_green_0737ee16602d74c3.png"
+              src={logoSymbolGreen}
               alt="Kami Sensei logo mark"
               className="h-12 xl:h-14 w-auto shrink-0 transition-transform duration-500 group-hover:scale-[1.03]"
             />
             <img
-              src="https://storage.googleapis.com/uxpilot-auth.appspot.com/script_ks_wordmark_green_1119d2daae310cbb.png"
+              src={logoWordmarkGreen}
               alt="Kami Sensei"
               className="h-4 xl:h-5 w-auto shrink-0 hidden sm:block"
             />
@@ -125,12 +127,12 @@ const Header = () => {
                     aria-label="Kami Sensei"
                   >
                     <img
-                      src="https://storage.googleapis.com/uxpilot-auth.appspot.com/script_ks_symbol_green_0737ee16602d74c3.png"
+                      src={logoSymbolGreen}
                       alt="Kami Sensei logo mark"
                       className="h-11 w-auto shrink-0"
                     />
                     <img
-                      src="https://storage.googleapis.com/uxpilot-auth.appspot.com/script_ks_wordmark_green_1119d2daae310cbb.png"
+                      src={logoWordmarkGreen}
                       alt="Kami Sensei"
                       className="h-4 w-auto shrink-0"
                     />

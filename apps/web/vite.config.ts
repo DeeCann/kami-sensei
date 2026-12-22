@@ -10,6 +10,9 @@ export default defineConfig(() => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    assetsInlineLimit: 0,
+  },
   server: {
     host: true,
     port: Number(process.env.VITE_DEV_PORT) || 5180,

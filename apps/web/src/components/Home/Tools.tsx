@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import toolsCameraImage from "@/assets/tools-camera.jpg";
 import { ParallaxImage, Reveal, Stagger, StaggerItem, VIEWPORT_ONCE, ZEN_EASE } from "@/components/Motion";
 import SectionLabel from "./SectionLabel";
 
@@ -55,7 +56,7 @@ const Tools = () => (
       <div className="lg:col-span-7 order-1 lg:order-2 relative">
         <div className="relative bg-washi">
           <ParallaxImage
-            src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_cb084897b6_1e6b85f26624de35.png"
+            src={toolsCameraImage}
             alt="Trichology camera on a wooden stand"
             strength={40}
             className="w-full aspect-[5/4]"

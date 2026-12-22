@@ -1,4 +1,5 @@
 import { MapPin, Phone, SquareArrowOutUpRight } from "lucide-react";
+import consultationStudioImage from "@/assets/consultation-studio.jpg";
 import { BooksyBookingLink } from "@/components/Booksy/BooksyProvider";
 import { ParallaxImage, Reveal, StampReveal } from "@/components/Motion";
 import SectionLabel from "./SectionLabel";
@@ -69,7 +70,7 @@ const Consultation = () => (
       </div>
       <div className="md:col-span-2 relative hidden md:block">
         <ParallaxImage
-          src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_f726752188_5114a9124e2d0f62.png"
+          src={consultationStudioImage}
           alt="A calm studio interior with wood and washi paper"
           strength={38}
           className="w-full aspect-[3/4]"

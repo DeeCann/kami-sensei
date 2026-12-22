@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import logoSymbolGreen from "@/assets/logo-symbol-green.png";
+import logoWordmarkGreen from "@/assets/logo-wordmark-green.png";
 import Footer from "@/components/Home/Footer";
 import SectionLabel from "@/components/Home/SectionLabel";
 import { Reveal } from "@/components/Motion";
@@ -102,12 +104,12 @@ const TrainingsCatalog = () => {
             aria-label="Kami Sensei Home"
           >
             <img
-              src="https://storage.googleapis.com/uxpilot-auth.appspot.com/script_ks_symbol_green_0737ee16602d74c3.png"
+              src={logoSymbolGreen}
               alt="Kami Sensei"
               className="h-11 w-auto transition-transform duration-300 group-hover:scale-[1.03]"
             />
             <img
-              src="https://storage.googleapis.com/uxpilot-auth.appspot.com/script_ks_wordmark_green_1119d2daae310cbb.png"
+              src={logoWordmarkGreen}
               alt="Kami Sensei"
               className="h-4 w-auto hidden sm:block"
             />
