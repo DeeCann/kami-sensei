@@ -1,84 +1,88 @@
-import { useMutation } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
-import { ParallaxImage, Reveal } from "@/components/Motion";
-import { api } from "@/lib/api";
+import { MapPin, Phone, SquareArrowOutUpRight } from "lucide-react";
+import { BooksyBookingLink } from "@/components/Booksy/BooksyProvider";
+import { ParallaxImage, Reveal, StampReveal } from "@/components/Motion";
 import SectionLabel from "./SectionLabel";
 
-const Consultation = () => {
-  const [email, setEmail] = useState("");
-
-  const mutation = useMutation({
-    mutationFn: (value: string) =>
-      api.createConsultation({ email: value, source: "home-consultation" }),
-    onSuccess: () => {
-      setEmail("");
-      toast.success("Thank you. Your consultation request has been received.");
-    },
-    onError: (error: Error) => {
-      toast.error(error.message || "Could not submit your request. Please try again.");
-    },
-  });
-
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!email.trim()) {
-      toast.error("Please enter your email address.");
-      return;
-    }
-    mutation.mutate(email.trim());
-  };
-
-  return (
-    <section id="konsultacja" className="relative bg-washi py-28 lg:py-36">
-      <div className="max-w-7xl mx-auto px-6 lg:px-10 grid md:grid-cols-5 gap-12 items-center">
-        <div className="md:col-span-3">
+const Consultation = () => (
+  <section id="konsultacja" className="relative bg-washi py-28 lg:py-36">
+    <div className="max-w-7xl mx-auto px-6 lg:px-10 grid md:grid-cols-5 gap-12 items-center">
+      <div className="md:col-span-3">
+        <div>
           <Reveal>
+            {/* Zmień na "08" po przywróceniu bloku Tools */}
             <SectionLabel num="07" title="Consultation" jp="（そうだん）" />
+          </Reveal>
+          <Reveal delay={0.1}>
             <h2 className="font-serif text-4xl lg:text-5xl leading-tight mb-6">
               Reserve a moment
               <br />
               for your scalp
             </h2>
-            <p className="text-walnut/70 leading-relaxed max-w-md mb-10">
-              Trichoscopy, a conversation and a personalised ritual for the next 8 weeks.
+          </Reveal>
+          <Reveal delay={0.18}>
+            <p className="text-lg text-walnut/80 leading-relaxed max-w-lg mb-4">
+              Trichoscopy, an unhurried conversation and a personalised Head Mental Care ritual —
+              held in person at{" "}
+              <span className="font-serif text-walnut">Gabinet Rzemiosło Włosa</span>.
             </p>
           </Reveal>
-          <Reveal delay={0.14}>
-            <form className="flex flex-col sm:flex-row gap-3 max-w-md" onSubmit={handleSubmit}>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={mutation.isPending}
-                placeholder="Your email address"
-                className="flex-1 bg-oat/50 border border-sand px-5 py-4 text-sm focus:outline-none focus:border-wood placeholder:text-walnut/40 disabled:opacity-60 transition-colors duration-300"
-              />
-              <button
-                type="submit"
-                disabled={mutation.isPending}
-                className="bg-walnut text-washi px-8 py-4 text-sm tracking-widest uppercase hover:bg-wood transition-colors duration-300 disabled:opacity-60"
-              >
-                {mutation.isPending ? "Sending..." : "Reserve"}
-              </button>
-            </form>
+          <Reveal delay={0.25}>
+            <p className="text-sm text-walnut/65 leading-relaxed max-w-lg mb-10">
+              Book your individual trichology consultation or Head SPA ritual directly through our
+              atelier calendar, or explore full details on the clinic website.
+            </p>
           </Reveal>
         </div>
-        <div className="md:col-span-2 relative hidden md:block">
-          <ParallaxImage
-            src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_f726752188_5114a9124e2d0f62.png"
-            alt="A calm studio interior with wood and washi paper"
-            strength={38}
-            className="w-full aspect-[3/4]"
-          />
-          <span className="absolute -top-4 -left-4 z-10 w-14 h-14 bg-hanko text-washi font-serif text-2xl flex items-center justify-center rounded-[3px]">
-            髪
-          </span>
-        </div>
+
+        <Reveal delay={0.3}>
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+            <BooksyBookingLink className="bg-walnut text-washi px-9 py-4 text-sm tracking-widest uppercase hover:bg-wood transition-colors duration-300 inline-flex items-center gap-3">
+              Book at Gabinet Rzemiosło Włosa
+            </BooksyBookingLink>
+            <a
+              href="https://rzemioslowlosa.pl"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm tracking-widest uppercase border-b border-walnut pb-1 hover:text-wood hover:border-wood transition-colors duration-300 inline-flex items-center gap-2"
+            >
+              rzemioslowlosa.pl
+              <SquareArrowOutUpRight className="w-3 h-3" />
+            </a>
+          </div>
+        </Reveal>
+
+        <Reveal delay={0.38} y={12}>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-7 text-xs text-walnut/60">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-moss" />
+              ul. Dobra 21, Pruszków
+            </span>
+            <a
+              href="tel:+48789595014"
+              className="inline-flex items-center gap-1.5 hover:text-wood transition-colors"
+            >
+              <Phone className="w-3.5 h-3.5 text-moss" />
+              +48 789 595 014
+            </a>
+          </div>
+        </Reveal>
       </div>
-    </section>
-  );
-};
+      <div className="md:col-span-2 relative hidden md:block">
+        <ParallaxImage
+          src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_f726752188_5114a9124e2d0f62.png"
+          alt="A calm studio interior with wood and washi paper"
+          strength={38}
+          className="w-full aspect-[3/4]"
+        />
+        <StampReveal
+          delay={0.36}
+          className="absolute -top-4 -left-4 z-10 w-14 h-14 bg-hanko text-washi font-serif text-2xl flex items-center justify-center rounded-[3px]"
+        >
+          髪
+        </StampReveal>
+      </div>
+    </div>
+  </section>
+);
 
 export default Consultation;

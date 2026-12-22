@@ -137,7 +137,7 @@ const TrainingsCatalog = () => {
           <div className="max-w-7xl mx-auto px-6 lg:px-10">
             <Reveal>
               <SectionLabel
-                num="04"
+                num="05"
                 title="Kami Sensei Academy"
                 jp="（けんしゅう）"
                 className="mb-6"
@@ -268,24 +268,37 @@ const TrainingsCatalog = () => {
                 </Link>
               </div>
             ) : filteredTrainings.length === 0 ? (
-              <div className="border border-sand bg-oat/40 p-12 text-center max-w-xl mx-auto">
-                <p className="font-serif text-2xl mb-3">
-                  No trainings match your selection
+              <div className="border border-sand bg-oat/50 px-8 py-14 sm:px-12 sm:py-16 text-center max-w-2xl mx-auto">
+                <span className="w-12 h-12 bg-hanko text-washi font-serif text-xl inline-flex items-center justify-center rounded-[3px] mb-6">
+                  準
+                </span>
+                <p className="text-xs tracking-[0.32em] uppercase text-hanko mb-3">
+                  Kami Sensei Academy · In preparation
                 </p>
-                <p className="text-sm text-walnut/70 mb-6">
-                  {allTrainings.length === 0
-                    ? "New Academy courses and PDF publications are being prepared and will appear here once published."
-                    : "Try clearing your format, category or search filters to see all available programmes."}
+                <h2 className="font-serif text-3xl sm:text-4xl text-walnut mb-4">
+                  Coming Soon
+                </h2>
+                <p className="text-sm sm:text-base text-walnut/70 leading-relaxed max-w-md mx-auto mb-8">
+                  We are currently preparing our online video courses, complete programmes and trichology PDF publications. Leave your email to hear from us first when access opens.
                 </p>
-                {allTrainings.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={resetFilters}
-                    className="bg-walnut text-washi px-7 py-3 text-xs tracking-widest uppercase hover:bg-wood transition-colors"
+                <div className="flex flex-wrap items-center justify-center gap-4">
+                  <Link
+                    to="/#konsultacja"
+                    className="bg-walnut text-washi px-8 py-3.5 text-xs tracking-widest uppercase hover:bg-wood transition-colors inline-flex items-center gap-2.5"
                   >
-                    Reset filters
-                  </button>
-                )}
+                    Notify me at launch
+                    <MoveRight className="w-4 h-4" />
+                  </Link>
+                  {allTrainings.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={resetFilters}
+                      className="border border-walnut text-walnut px-6 py-3.5 text-xs tracking-widest uppercase hover:bg-walnut hover:text-washi transition-colors"
+                    >
+                      All formats
+                    </button>
+                  )}
+                </div>
               </div>
             ) : (
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
