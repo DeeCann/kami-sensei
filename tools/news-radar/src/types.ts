@@ -107,6 +107,7 @@ export interface CuratedNewsItem {
   hashtags: string[];
   sourceName: string;
   sourceUrl: string;
+  rawUrl?: string;
   originalTitle: string;
   originalLanguage: string;
   publishedAt?: string;

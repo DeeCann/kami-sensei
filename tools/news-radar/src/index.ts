@@ -184,7 +184,11 @@ async function runDailyScan(config: AppConfig, opts: CliOptions): Promise<void> 
   const downloadImages = opts.downloadImages ?? config.DOWNLOAD_IMAGES;
   const enableGeminiSearch = opts.enableGeminiSearch ?? config.ENABLE_GEMINI_SEARCH;
 
-  const history = opts.ignoreHistory ? null : new SeenHistory(config.dataDirAbs);
+  // Always load & backfill persistent history so we ALWAYS save newly reported items
+  // (even when --ignore-history is passed to bypass filtering for a manual re-run).
+  const history = new SeenHistory(config.dataDirAbs);
+  history.backfillFromReports(config.reportsDirAbs, 14);
+  const filterHistory = opts.ignoreHistory ? null : history;
   const warnings: string[] = [];
 
   logger.step(
@@ -254,7 +258,8 @@ async function runDailyScan(config: AppConfig, opts: CliOptions): Promise<void> 
   // Process Poland & Japan first (priority markets), then World
   for (const market of ALL_MARKETS) {
     const raw = rawByMarket[market];
-    const deduped = deduplicateCandidates(raw, history);
+    const deduped = deduplicateCandidates(raw, filterHistory);
+    const filteredOut = raw.length - deduped.length;
 
     if (!opts.markets.includes(market)) {
       stats.push({
@@ -267,13 +272,22 @@ async function runDailyScan(config: AppConfig, opts: CliOptions): Promise<void> 
       continue;
     }
 
+    logger.info(
+      `[Deduplikacja/${MARKET_META[market].label}] ${raw.length} → ${deduped.length} nowych kandydatów (odfiltrowano ${filteredOut} powtórek/historycznych).`
+    );
+
+    const recentTopics = filterHistory
+      ? filterHistory.getRecentTopicMemory(market, 14, 30)
+      : [];
+
     const res = await curateMarketNews(
       ai,
       config.GEMINI_MODEL,
       market,
       deduped,
       maxPerMarket,
-      config.GEMINI_FALLBACK_MODELS
+      config.GEMINI_FALLBACK_MODELS,
+      recentTopics
     );
     curatedByMarket[market] = res.items;
     warnings.push(...res.warnings);

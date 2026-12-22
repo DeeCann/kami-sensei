@@ -79,6 +79,7 @@ export const AdminTrainings = () => {
       void queryClient.invalidateQueries({ queryKey: ["admin", "trainings"] });
       void queryClient.invalidateQueries({ queryKey: ["admin", "categories"] });
       void queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
+      void queryClient.invalidateQueries({ queryKey: ["training-catalog"] });
       setCreateOpen(false);
       navigate(`/admin/trainings/${created.id}`);
     },
@@ -92,6 +93,7 @@ export const AdminTrainings = () => {
       void queryClient.invalidateQueries({ queryKey: ["admin", "trainings"] });
       void queryClient.invalidateQueries({ queryKey: ["admin", "categories"] });
       void queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
+      void queryClient.invalidateQueries({ queryKey: ["training-catalog"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });

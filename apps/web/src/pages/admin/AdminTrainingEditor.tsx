@@ -109,6 +109,8 @@ export const AdminTrainingEditor = () => {
     void queryClient.invalidateQueries({ queryKey: ["admin", "training", id] });
     void queryClient.invalidateQueries({ queryKey: ["admin", "trainings"] });
     void queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
+    void queryClient.invalidateQueries({ queryKey: ["training-catalog"] });
+    void queryClient.invalidateQueries({ queryKey: ["training-detail"] });
   };
 
   const saveDetailsMutation = useMutation({

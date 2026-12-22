@@ -10,6 +10,7 @@ import {
 } from "../types.js";
 import { logger } from "../utils/logger.js";
 import { estimateVideoSeconds, extractJsonFromText } from "../utils/text.js";
+import { RecentTopicSummary } from "./deduplicate.js";
 
 const CurationResponseSchema = z.object({
   selected: z.array(CuratedItemFromAISchema).default([]),
@@ -19,17 +20,19 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function containsJapaneseScript(text: string): boolean {
-  // Hiragana (\u3040-\u309F), Katakana (\u30A0-\u30FF), CJK Ideographs (\u4E00-\u9FFF)
-  return /[\u3040-\u30FF\u4E00-\u9FFF]/.test(text);
+function containsForeignScript(text: string): boolean {
+  // Catch Japanese (Hiragana/Katakana/CJK), Korean (Hangul), Devanagari (Hindi), Cyrillic, Arabic, Hebrew, Thai
+  return /[\u0400-\u04FF\u0590-\u06FF\u0900-\u097F\u0E00-\u0E7F\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/.test(
+    text
+  );
 }
 
 function itemNeedsPolishTranslation(item: CuratedItemFromAI): boolean {
   return (
-    containsJapaneseScript(item.titlePl) ||
-    containsJapaneseScript(item.keyTakeawayPl) ||
-    containsJapaneseScript(item.videoScriptPl) ||
-    containsJapaneseScript(item.socialPostPl)
+    containsForeignScript(item.titlePl) ||
+    containsForeignScript(item.keyTakeawayPl) ||
+    containsForeignScript(item.videoScriptPl) ||
+    containsForeignScript(item.socialPostPl)
   );
 }
 
@@ -40,7 +43,7 @@ async function forceTranslateItemsToPolish(
 ): Promise<CuratedItemFromAI[]> {
   const prompt = [
     "Przetłumacz i zredaguj poniższe elementy JSON na naturalny, profesjonalny JĘZYK POLSKI.",
-    "KRYTYCZNA ZASADA: W polach titlePl, keyTakeawayPl, videoScriptPl oraz socialPostPl NIE MOŻE BYĆ ANI JEDNEGO ZNAKU JAPOŃSKIEGO (zero hiragany, katakany, kanji) ani zdań po angielsku!",
+    "KRYTYCZNA ZASADA: W polach titlePl, keyTakeawayPl, videoScriptPl oraz socialPostPl NIE MOŻE BYĆ ANI JEDNEGO ZNAKU spoza alfabetu łacińskiego/polskiego (zero japońskiego, chińskiego, dewanagari, cyrylicy itp.) ani całych zdań po angielsku!",
     "Zachowaj dokładne wartości candidateId, category, originalLanguage, relevanceScore oraz format JSON.",
     "Skrypt wideo (videoScriptPl) musi mieć 55–68 słów po polsku (ok. 24–29 sekund czytania na głos).",
     "",
@@ -90,7 +93,8 @@ export async function curateMarketNews(
   market: Market,
   candidates: RawNewsCandidate[],
   maxItems: number,
-  fallbackModels: string[] = []
+  fallbackModels: string[] = [],
+  recentTopics: RecentTopicSummary[] = []
 ): Promise<{ items: CuratedNewsItem[]; warnings: string[]; usedModel?: string }> {
   const warnings: string[] = [];
   if (candidates.length === 0) {
@@ -127,7 +131,9 @@ export async function curateMarketNews(
     "KRYTYCZNE REGUŁY ODRZUCANIA:",
     "- BEZWZGLĘDNIE ODRZUĆ dermatologię twarzy, ciała, paznokci, trądzik, zmarszczki, botoks, medycynę estetyczną twarzy, jeśli artykuł nie dotyczy bezpośrednio skóry głowy lub włosów!",
     "- Odrzuć clickbait, plotki celebryckie, ogólne artykuły poradnikowe bez żadnej nowości/badania/produktu/sprzętu.",
-    "- Odrzuć duplikaty tego samego wydarzenia (wybierz jedno najlepsze źródło).",
+    "- Odrzuć duplikaty tego samego wydarzenia w bieżącej paczce (wybierz jedno najlepsze źródło).",
+    "- ANTY-DUPLIKAT SEMANTYCZNY (KRYTYCZNE): jeśli w sekcji 'JUŻ OPISANE TEMATY Z OSTATNICH DNI' podano tematy, o których już raportowaliśmy — BEZWZGLĘDNIE ODRZUĆ każdego kandydata opisującego TO SAMO wydarzenie, ten sam lek/badanie (np. ABS-201, VDPHL01), tę samą nagrodę, produkt lub premierę (nawet jeśli pochodzi z zupełnie innego portalu i ma inny tytuł!). Zaakceptuj powiązany temat WYŁĄCZNIE jeśli pojawił się realny nowy rozwój wydarzeń (np. nowa faza badania klinicznego).",
+    "- Jeśli po odrzuceniu powtórek i nieistotnych artykułów zostanie 0, 1 lub 2 naprawdę świeże newsy — zwróć dokładnie tyle (albo pustą tablicę []). Nigdy nie powtarzaj starych tematów na siłę!",
     "- NIGDY nie wymyślaj candidateId — korzystaj WYŁĄCZNIE z przekazanej listy kandydatów.",
     "",
     "WYMAGANIA REDAKCYJNE DLA KAŻDEGO WYBRANEGO NEWSA (WYŁĄCZNIE JĘZYK POLSKI):",
@@ -145,9 +151,22 @@ export async function curateMarketNews(
         ? "RYNEK: JAPONIA. Wybieraj wiadomości z rynku japońskiego (japońskie Head Spa, japońscy producenci sprzętu i kosmetyków, badania z Japonii). Wszystko przetłumacz i zredaguj naturalną polszczyzną (możesz zachować oryginalne nazwy marek/technologii, np. Takara Belmont, Toushinyoku)."
         : "RYNEK: ŚWIAT (poza Polską i Japonią). Wybieraj najciekawsze globalne przełomy naukowe, badania PubMed, nowy sprzęt trychologiczny/dermatologiczny i światowe trendy Head Spa / natural haircare. Przetłumacz i zredaguj po polsku.";
 
+  const recentHistoryBlock =
+    recentTopics.length > 0
+      ? [
+          "",
+          "JUŻ OPISANE TEMATY Z OSTATNICH 14 DNI (BEZWZGLĘDNIE NIE POWTARZAJ TYCH SAMYCH HISTORII / LEKÓW / PREMIER / BADAŃ):",
+          ...recentTopics.map(
+            (t) =>
+              `- [${t.date}] ${t.titlePl}${t.keyTakeawayPl ? ` — ${t.keyTakeawayPl}` : ""}`
+          ),
+        ]
+      : [];
+
   const userPrompt = [
     marketRule,
-    `Wybierz maksymalnie ${maxItems} najlepszych, najbardziej zróżnicowanych tematycznie newsów z poniższej listy kandydatów (jeśli mniej spełnia kryteria, wybierz mniej — jakość ponad ilość).`,
+    `Wybierz maksymalnie ${maxItems} najlepszych, NAPRAWDĘ NOWYCH i zróżnicowanych tematycznie newsów z poniższej listy kandydatów (jeśli mniej lub 0 spełnia kryteria nowości, zwróć mniej lub pustą tablicę [] — jakość i świeżość ponad ilość!).`,
+    ...recentHistoryBlock,
     "",
     "Zwróć WYŁĄCZNIE poprawny JSON w formacie:",
     `{`,
@@ -230,7 +249,7 @@ export async function curateMarketNews(
     const untranslated = selectedItems.filter(itemNeedsPolishTranslation);
     if (untranslated.length > 0) {
       logger.warn(
-        `[AI Kuracja/${meta.label}] Wykryto ${untranslated.length} nieprzetłumaczonych wpisów (znaki JP) — uruchamiam automatyczną korektę tłumaczenia na PL...`
+        `[AI Kuracja/${meta.label}] Wykryto ${untranslated.length} wpisów ze znakami obcego alfabetu — uruchamiam automatyczną korektę na PL...`
       );
       try {
         const translated = await forceTranslateItemsToPolish(ai, usedModel, untranslated);
@@ -272,6 +291,7 @@ export async function curateMarketNews(
         hashtags: cleanHashtags,
         sourceName: sourceCandidate.sourceName,
         sourceUrl: sourceCandidate.url,
+        rawUrl: sourceCandidate.url,
         originalTitle: sourceCandidate.title,
         originalLanguage:
           item.originalLanguage || sourceCandidate.originalLanguage || "pl",
