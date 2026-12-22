@@ -30,6 +30,13 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@kamisensei.com}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-KamiSensei2026!}
       UPLOAD_DIR: /app/uploads
+      CONTACT_TO_EMAIL: ${CONTACT_TO_EMAIL:-contact@kamisensei.com}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_SECURE: ${SMTP_SECURE:-true}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
     ports:
       - "${API_PORT:-4000}:4000"
     volumes:

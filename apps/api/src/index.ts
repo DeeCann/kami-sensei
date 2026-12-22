@@ -11,6 +11,7 @@ import { adminTrainingsRouter } from "./routes/admin/trainings.js";
 import { adminUsersRouter } from "./routes/admin/users.js";
 import { authRouter } from "./routes/auth.js";
 import { consultationsRouter } from "./routes/consultations.js";
+import { contactRouter } from "./routes/contact.js";
 import { healthRouter } from "./routes/health.js";
 import { mediaRouter, uploadRouter } from "./routes/media.js";
 import { postsRouter } from "./routes/posts.js";
@@ -39,6 +40,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/posts", postsRouter);
 app.use("/api/trainings", trainingsRouter);
 app.use("/api/consultations", consultationsRouter);
+app.use("/api/contact", contactRouter);
 app.use("/api/media", mediaRouter);
 
 // Admin panel routes

@@ -127,4 +127,35 @@ export const api = {
     );
     return res.data;
   },
+  getContactChallenge: async (): Promise<{
+    question: string;
+    token: string;
+    expiresInSeconds: number;
+  }> => {
+    const res = await request<{
+      data: { question: string; token: string; expiresInSeconds: number };
+    }>("/api/contact/challenge", { cache: "no-store" });
+    return res.data;
+  },
+  sendContactMessage: async (payload: {
+    name: string;
+    email: string;
+    message: string;
+    website: string;
+    challengeToken: string;
+    challengeAnswer: number;
+    consent: true;
+  }): Promise<{
+    id?: string | null;
+    to: string;
+    delivered?: boolean;
+  }> => {
+    const res = await request<{
+      data: { id?: string | null; to: string; delivered?: boolean };
+    }>("/api/contact", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    return res.data;
+  },
 };

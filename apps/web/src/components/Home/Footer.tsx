@@ -2,9 +2,13 @@ import { Instagram, Linkedin } from "lucide-react";
 import { Link } from "react-router-dom";
 import logoSymbolCream from "@/assets/logo-symbol-cream.png";
 import logoWordmarkCream from "@/assets/logo-wordmark-cream.png";
+import { useContact } from "@/components/Contact/ContactProvider";
 import { Reveal } from "@/components/Motion";
 
-const Footer = () => (
+const Footer = () => {
+  const { openContact } = useContact();
+
+  return (
   <footer id="footer" className="bg-forest text-washi py-16">
     <div className="max-w-7xl mx-auto px-6 lg:px-10 flex flex-col md:flex-row justify-between gap-10 items-start md:items-center">
       <Reveal delay={0}>
@@ -18,7 +22,13 @@ const Footer = () => (
           <a href="/#filozofia" className="hover:text-washi transition-colors duration-300">Philosophy</a>
           <a href="/#rytual" className="hover:text-washi transition-colors duration-300">Ritual</a>
           <Link to="/trainings" className="hover:text-washi transition-colors duration-300">Trainings</Link>
-          <a href="/#konsultacja" className="hover:text-washi transition-colors duration-300">Contact</a>
+          <button
+            type="button"
+            onClick={openContact}
+            className="uppercase tracking-widest hover:text-washi transition-colors duration-300"
+          >
+            Contact
+          </button>
           <Link to="/privacy-policy" className="hover:text-washi transition-colors duration-300">Privacy Policy</Link>
         </nav>
       </Reveal>
@@ -51,6 +61,7 @@ const Footer = () => (
       </p>
     </Reveal>
   </footer>
-);
+  );
+};
 
 export default Footer;
