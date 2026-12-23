@@ -1,6 +1,10 @@
-import "dotenv/config";
+import dotenv from "dotenv";
 import path from "path";
 import { z } from "zod";
+
+// Load .env from current working directory and fall back to monorepo root .env
+dotenv.config();
+dotenv.config({ path: path.resolve(process.cwd(), "../../.env") });
 
 const optionalNonEmptyString = z.preprocess(
   (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),

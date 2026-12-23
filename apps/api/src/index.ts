@@ -4,6 +4,7 @@ import express from "express";
 import helmet from "helmet";
 import { env } from "./env.js";
 import { ensureInitialAdmin } from "./lib/auth.js";
+import { isSmtpConfigured } from "./lib/mailer.js";
 import { prisma } from "./lib/prisma.js";
 import { adminCategoriesRouter } from "./routes/admin/categories.js";
 import { adminStatsRouter } from "./routes/admin/stats.js";
@@ -75,6 +76,15 @@ async function bootstrap() {
 
   const server = app.listen(env.API_PORT, () => {
     console.log(`Kami Sensei API running on http://localhost:${env.API_PORT}`);
+    if (isSmtpConfigured()) {
+      console.log(
+        `Contact SMTP configured (${env.SMTP_HOST}:${env.SMTP_PORT} -> ${env.CONTACT_TO_EMAIL})`,
+      );
+    } else {
+      console.warn(
+        `Contact SMTP NOT configured (missing SMTP_HOST/SMTP_USER/SMTP_PASS) — contact emails to ${env.CONTACT_TO_EMAIL} will not be sent`,
+      );
+    }
   });
 
   async function shutdown(signal: string) {
