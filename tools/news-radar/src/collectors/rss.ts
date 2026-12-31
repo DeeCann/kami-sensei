@@ -14,6 +14,51 @@ const xmlParser = new XMLParser({
   trimValues: true,
 });
 
+// Global pacing queue for news.google.com so parallel markets (PL/JP/World)
+// never burst 12+ simultaneous requests from a single OVH IP and trigger HTTP 429.
+let gnewsQueueTail: Promise<void> = Promise.resolve();
+let lastGnewsRequestAt = 0;
+const GNEWS_MIN_GAP_MS = 550;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function acquireGnewsSlot(): Promise<void> {
+  const prev = gnewsQueueTail;
+  let release!: () => void;
+  gnewsQueueTail = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await prev;
+  const elapsed = Date.now() - lastGnewsRequestAt;
+  if (elapsed < GNEWS_MIN_GAP_MS) {
+    await sleep(GNEWS_MIN_GAP_MS - elapsed);
+  }
+  lastGnewsRequestAt = Date.now();
+  release();
+}
+
+async function fetchFeedWithRetry(url: string, isGoogleNews: boolean) {
+  const retryDelays = [3_000, 8_000];
+  let lastRes = null as Awaited<ReturnType<typeof fetchText>> | null;
+
+  for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
+    if (isGoogleNews) {
+      await acquireGnewsSlot();
+    }
+    const res = await fetchText(url, { timeoutMs: 14_000 });
+    lastRes = res;
+    if ((res.status === 429 || res.status === 503) && attempt < retryDelays.length) {
+      await sleep(retryDelays[attempt]);
+      continue;
+    }
+    return res;
+  }
+
+  return lastRes!;
+}
+
 interface ParsedEntry {
   title: string;
   link: string;
@@ -261,9 +306,34 @@ export async function collectRssForMarket(
     });
   }
 
-  const allLists = await mapWithConcurrency(tasks, 4, async (task) => {
+  const allLists = await mapWithConcurrency(tasks, 3, async (task) => {
     try {
-      const res = await fetchText(task.url, { timeoutMs: 12_000 });
+      const isGnews = task.collector === "google-news-rss";
+      let res = await fetchFeedWithRetry(task.url, isGnews);
+
+      // If a direct RSS feed blocks datacenter IPs (HTTP 403/404), fall back cleanly to Google News site: query
+      if (!res.ok && !isGnews && (res.status === 403 || res.status === 404)) {
+        try {
+          const host = new URL(task.url).hostname.replace(/^www\./, "");
+          const fallbackUrl = buildGoogleNewsRssUrl(
+            `site:${host}`,
+            marketCfg.googleNews.hl,
+            marketCfg.googleNews.gl,
+            marketCfg.googleNews.ceid,
+            Math.max(lookbackDays, 14)
+          );
+          const fbRes = await fetchFeedWithRetry(fallbackUrl, true);
+          if (fbRes.ok) {
+            logger.info(
+              `[RSS/${marketCfg.label}] ${task.name} zwrócił HTTP ${res.status} — pobrano przez fallback Google News (site:${host}).`
+            );
+            res = fbRes;
+          }
+        } catch {
+          // Keep original error handling below
+        }
+      }
+
       if (!res.ok) {
         warnings.push(`RSS ${task.name} zwrócił HTTP ${res.status}`);
         return [] as RawNewsCandidate[];

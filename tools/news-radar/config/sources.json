@@ -26,20 +26,22 @@
           {
             "topicHint": "produkty-naturalne",
             "query": "(\"naturalne kosmetyki do włosów\" OR \"wcierka do skóry głowy\" OR \"szampon trychologiczny\" OR \"peeling trychologiczny\") nowość OR premiera"
+          },
+          {
+            "topicHint": "produkty-naturalne",
+            "query": "site:wiadomoscikosmetyczne.pl (włosy OR trychologia OR \"skóra głowy\" OR szampon OR \"head spa\" OR kosmetyki)"
+          },
+          {
+            "topicHint": "badania",
+            "query": "site:biotechnologia.pl (włosy OR trychologia OR \"skóra głowy\" OR łysienie OR dermatologia OR kosmetologia OR mikrobiom)"
           }
         ]
       },
       "rssFeeds": [
         {
           "name": "Wiadomości Kosmetyczne (PL)",
-          "url": "https://www.wiadomoscikosmetyczne.pl/rss",
+          "url": "https://www.wiadomoscikosmetyczne.pl/feed/",
           "topicHint": "produkty-naturalne",
-          "filterByKeywords": true
-        },
-        {
-          "name": "Biotechnologia.pl",
-          "url": "https://biotechnologia.pl/rss",
-          "topicHint": "badania",
           "filterByKeywords": true
         }
       ],
@@ -124,6 +126,18 @@
           {
             "topicHint": "produkty-naturalne",
             "query": "(\"natural scalp care\" OR \"botanical hair care\" OR \"clean scalp serum\") launch OR innovation"
+          },
+          {
+            "topicHint": "produkty-naturalne",
+            "query": "site:cosmeticsbusiness.com (hair OR scalp OR trichology OR shampoo OR botanical OR alopecia)"
+          },
+          {
+            "topicHint": "produkty-naturalne",
+            "query": "site:personalcareinsights.com (hair OR scalp OR trichology OR shampoo OR botanical OR alopecia)"
+          },
+          {
+            "topicHint": "badania",
+            "query": "site:nutraingredients.com (hair OR scalp OR alopecia OR trichology)"
           }
         ]
       },
@@ -132,12 +146,6 @@
           "name": "Dermatology Times",
           "url": "https://www.dermatologytimes.com/rss",
           "topicHint": "dermatologia-skory-glowy",
-          "filterByKeywords": true
-        },
-        {
-          "name": "CosmeticsDesign Europe",
-          "url": "https://www.cosmeticsdesign-europe.com/arc/outboundfeeds/rss/?outputType=xml",
-          "topicHint": "produkty-naturalne",
           "filterByKeywords": true
         },
         {
