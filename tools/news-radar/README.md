@@ -77,7 +77,25 @@ npm run radar:run -- --no-images
 # Ręczne wysłanie już wygenerowanego raportu (np. z dzisiaj) na Google Drive
 npm run radar:upload
 npm run radar:upload -- 2026-12-17
+
+# Ręczne wysłanie zapisanego raportu jako newsletter e-mail
+npm run radar:email
+npm run radar:email -- 2026-12-22
+npm run radar:email -- 2026-12-22 --to bartek@kamisensei.com
+
+# Jednorazowe uruchomienie bez wysyłki e-mail
+npm run radar:run -- --no-email
 ```
+
+---
+
+## Newsletter e-mail (`ola@kamisensei.com`, `bartek@kamisensei.com`)
+
+Po zakończeniu skanowania i uploadu na Google Drive narzędzie może automatycznie wysłać gotowy, estetyczny **newsletter HTML + plain text** (z miniaturkami grafik inline, skryptami wideo 20–30 s, postami LinkedIn/Instagram oraz przyciskiem bezpośrednio do dzisiejszego folderu Google Drive).
+
+- Domyślni odbiorcy: `EMAIL_TO=ola@kamisensei.com,bartek@kamisensei.com`
+- Konfiguracja SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`) jest **automatycznie dziedziczona z głównego `.env`** w katalogu `kami-sensei` (zarówno lokalnie, jak i w kontenerze Docker na OVH), więc jeśli działa już formularz kontaktowy na `ssl0.ovh.net:465`, newsletter nie wymaga wpisywania hasła drugi raz.
+- W razie potrzeby można wyłączyć wysyłkę (`EMAIL_ENABLED=false`) lub nadpisać odbiorców / SMTP w `tools/news-radar/.env`.
 
 ---
 

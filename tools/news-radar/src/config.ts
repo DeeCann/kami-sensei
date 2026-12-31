@@ -53,6 +53,49 @@ const EnvSchema = z.object({
     .optional()
     .default("true")
     .transform((v) => v.toLowerCase() !== "false" && v !== "0"),
+  // Newsletter email delivery (automatically inherits SMTP_* from root .env if present)
+  EMAIL_ENABLED: z
+    .string()
+    .optional()
+    .default("true")
+    .transform((v) => v.toLowerCase() !== "false" && v !== "0"),
+  EMAIL_TO: z
+    .string()
+    .optional()
+    .default("ola@kamisensei.com,bartek@kamisensei.com")
+    .transform((v) =>
+      v
+        .split(/[;,]/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+    ),
+  EMAIL_SEND_WHEN_EMPTY: z
+    .string()
+    .optional()
+    .default("false")
+    .transform((v) => v.toLowerCase() === "true" || v === "1"),
+  SMTP_HOST: z.string().optional().default(""),
+  SMTP_PORT: z
+    .string()
+    .optional()
+    .default("465")
+    .transform((v) => {
+      const n = Number(v);
+      return Number.isFinite(n) && n > 0 ? Math.floor(n) : 465;
+    }),
+  SMTP_SECURE: z
+    .string()
+    .optional()
+    .default("")
+    .transform((v) => {
+      const lower = v.trim().toLowerCase();
+      if (lower === "true" || lower === "1") return true;
+      if (lower === "false" || lower === "0") return false;
+      return null; // auto-detect from SMTP_PORT === 465
+    }),
+  SMTP_USER: z.string().optional().default(""),
+  SMTP_PASS: z.string().optional().default(""),
+  SMTP_FROM: z.string().optional().default(""),
 });
 
 export type AppConfig = z.infer<typeof EnvSchema> & {

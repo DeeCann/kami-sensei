@@ -18,6 +18,7 @@ import { SeenHistory, deduplicateCandidates } from "./pipeline/deduplicate.js";
 import { syncReportToGoogleDrive } from "./pipeline/gdrive.js";
 import { runGdriveOAuthSetup } from "./pipeline/gdriveAuth.js";
 import { enrichAndDownloadImages } from "./pipeline/images.js";
+import { sendNewsletterEmail } from "./pipeline/newsletter.js";
 import { writeHtmlReport } from "./reporters/html.js";
 import { writeJsonReport } from "./reporters/json.js";
 import { writeMarkdownReport } from "./reporters/markdown.js";
@@ -33,7 +34,7 @@ import { logger } from "./utils/logger.js";
 import { formatDateISO } from "./utils/text.js";
 
 interface CliOptions {
-  command: "run" | "daemon" | "demo" | "check" | "upload" | "gdrive-auth" | "help";
+  command: "run" | "daemon" | "demo" | "check" | "upload" | "email" | "gdrive-auth" | "help";
   markets: Market[];
   maxPerMarket?: number;
   lookbackDays?: number;
@@ -41,7 +42,9 @@ interface CliOptions {
   downloadImages?: boolean;
   enableGeminiSearch?: boolean;
   skipDrive: boolean;
-  uploadDate?: string;
+  skipEmail: boolean;
+  targetDate?: string;
+  overrideRecipients?: string[];
   runNow: boolean;
 }
 
@@ -57,6 +60,7 @@ function parseArgs(argv: string[]): CliOptions {
       cmd === "demo" ||
       cmd === "check" ||
       cmd === "upload" ||
+      cmd === "email" ||
       cmd === "gdrive-auth" ||
       cmd === "help"
     ) {
@@ -71,7 +75,9 @@ function parseArgs(argv: string[]): CliOptions {
   let downloadImages: boolean | undefined;
   let enableGeminiSearch: boolean | undefined;
   let skipDrive = false;
-  let uploadDate: string | undefined;
+  let skipEmail = false;
+  let targetDate: string | undefined;
+  let overrideRecipients: string[] | undefined;
   let runNow = false;
 
   for (let i = 0; i < args.length; i++) {
@@ -86,8 +92,16 @@ function parseArgs(argv: string[]): CliOptions {
       enableGeminiSearch = false;
     } else if (arg === "--no-drive") {
       skipDrive = true;
+    } else if (arg === "--no-email") {
+      skipEmail = true;
     } else if (arg === "--run-now") {
       runNow = true;
+    } else if (arg === "--to" && args[i + 1]) {
+      const list = args[++i]
+        .split(/[;,]/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (list.length > 0) overrideRecipients = list;
     } else if (arg === "--market" && args[i + 1]) {
       const requested = args[++i]
         .split(",")
@@ -100,8 +114,8 @@ function parseArgs(argv: string[]): CliOptions {
     } else if (arg === "--lookback-days" && args[i + 1]) {
       const n = Number(args[++i]);
       if (Number.isFinite(n) && n >= 1 && n <= 30) lookbackDays = Math.floor(n);
-    } else if (command === "upload" && i === 1 && !arg.startsWith("-")) {
-      uploadDate = arg;
+    } else if ((command === "upload" || command === "email") && i === 1 && !arg.startsWith("-")) {
+      targetDate = arg;
     }
   }
 
@@ -114,7 +128,9 @@ function parseArgs(argv: string[]): CliOptions {
     downloadImages,
     enableGeminiSearch,
     skipDrive,
-    uploadDate,
+    skipEmail,
+    targetDate,
+    overrideRecipients,
     runNow,
   };
 }
@@ -126,17 +142,22 @@ Trychologia · Head Spa · Dermatologia skóry głowy · Sprzęt · Naturalna pi
 
 Użycie:
   npm run radar:run [-- opcje]       Uruchom jednorazowe dzienne skanowanie (Polska, Japonia, Świat)
+  npm run radar:email [-- YYYY-MM-DD] Wyślij zapisany raport jako newsletter e-mail
+  npm run radar:upload [-- YYYY-MM-DD] Wyślij zapisany raport na Google Drive
   npm run radar:demo                 Wygeneruj przykładowy raport podglądowy (bez klucza API)
   npm run radar:daemon [-- --run-now] Uruchom wbudowany harmonogram cron w tle
-  npm run radar:check                Sprawdź konfigurację (.env, źródła, klucz Gemini)
+  npm run radar:check                Sprawdź konfigurację (.env, źródła, klucz Gemini, Drive, SMTP)
 
 Opcje dla "run":
   --market poland,japan,world        Wybierz konkretne rynki (domyślnie wszystkie trzy)
   --max-per-market <N>               Maks. liczba newsów na rynek (domyślnie z .env: 6)
-  --lookback-days <N>                Okno czasowe w dniach (domyślnie z .env: 3)
-  --ignore-history                   Ignoruj historię już zaraportowanych linków (data/seen.json)
+  --lookback-days <N>                Okno czasowe w dniach (domyślnie z .env: 7)
+  --ignore-history                   Ignoruj historię przy filtrowaniu (ale zapisz nowe wyniki)
   --no-images                        Nie pobieraj lokalnie grafik ze źródeł
   --no-gemini-search                 Użyj tylko RSS + PubMed (bez Google Search Grounding)
+  --no-drive                         Pomiń wysyłkę na Google Drive
+  --no-email                         Pomiń wysyłkę newslettera e-mail
+  --to a@b.pl,c@d.pl                 Nadpisz odbiorców newslettera dla tego uruchomienia
 `);
 }
 
@@ -372,6 +393,18 @@ async function runDailyScan(config: AppConfig, opts: CliOptions): Promise<void> 
     driveLocalPath = driveRes.localSyncPath;
   }
 
+  let emailSentTo: string[] = [];
+  if (!opts.skipEmail && config.EMAIL_ENABLED) {
+    logger.step("Etap 6/6: Wysyłka newslettera e-mail");
+    const emailRes = await sendNewsletterEmail(report, reportDirAbs, config, {
+      driveFolderUrl: driveUrl,
+      overrideRecipients: opts.overrideRecipients,
+    });
+    if (emailRes.sent) {
+      emailSentTo = emailRes.recipients;
+    }
+  }
+
   const totalSec = Math.round(report.durationMs / 1000);
   logger.ok(`Gotowe w ${totalSec} s! Wygenerowano ${allCurated.length} newsów.`);
   console.log("");
@@ -387,7 +420,36 @@ async function runDailyScan(config: AppConfig, opts: CliOptions): Promise<void> 
   if (driveLocalPath) {
     console.log(`  ☁️  Google Drive (folder lokalny):       ${driveLocalPath}`);
   }
+  if (emailSentTo.length > 0) {
+    console.log(`  ✉️  Newsletter wysłany do:               ${emailSentTo.join(", ")}`);
+  }
   console.log("");
+}
+
+async function runEmail(config: AppConfig, opts: CliOptions) {
+  const folderName = opts.targetDate || formatDateISO();
+  const reportDirAbs = path.join(config.reportsDirAbs, folderName);
+  const jsonPath = path.join(reportDirAbs, "report.json");
+  if (!fs.existsSync(jsonPath)) {
+    logger.error(`Nie znaleziono pliku raportu: ${jsonPath}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  const reportData = JSON.parse(fs.readFileSync(jsonPath, "utf-8")) as DailyReport;
+  logger.step(`Wysyłanie newslettera dla raportu ${folderName}`);
+  const res = await sendNewsletterEmail(reportData, reportDirAbs, config, {
+    overrideRecipients: opts.overrideRecipients,
+    forceSendWhenEmpty: true,
+  });
+
+  if (!res.sent) {
+    if (res.warnings.length > 0) {
+      process.exitCode = 1;
+    } else if (res.skippedReason) {
+      logger.warn(`Pominięto wysyłkę: ${res.skippedReason}`);
+    }
+  }
 }
 
 async function runUpload(config: AppConfig, targetDate?: string) {
@@ -467,6 +529,12 @@ function runCheck(config: AppConfig) {
   console.log(`  • Google Drive rclone:  ${config.GDRIVE_RCLONE_REMOTE || "nie skonfigurowano"}`);
   console.log(`  • Google Drive SyncDir: ${config.GDRIVE_SYNC_DIR || "nie skonfigurowano"}`);
   console.log(
+    `  • Newsletter e-mail:    ${config.EMAIL_ENABLED ? `TAK → ${config.EMAIL_TO.join(", ")}` : "WYŁĄCZONY"}`
+  );
+  console.log(
+    `  • SMTP (newsletter):    ${config.SMTP_HOST && config.SMTP_USER && config.SMTP_PASS ? `✅ GOTOWE (${config.SMTP_HOST}:${config.SMTP_PORT} jako ${config.SMTP_USER})` : "❌ brak SMTP_HOST/SMTP_USER/SMTP_PASS"}`
+  );
+  console.log(
     `  • Kanały Polska:        ${sources.markets.poland.googleNews.queries.length} Google News + ${sources.markets.poland.rssFeeds.length} RSS + ${sources.markets.poland.geminiSearchPrompts.length} Gemini Search`
   );
   console.log(
@@ -520,7 +588,10 @@ async function main() {
       runDemo(config);
       process.exit(process.exitCode ?? 0);
     case "upload":
-      await runUpload(config, opts.uploadDate);
+      await runUpload(config, opts.targetDate);
+      process.exit(process.exitCode ?? 0);
+    case "email":
+      await runEmail(config, opts);
       process.exit(process.exitCode ?? 0);
     case "gdrive-auth":
       await runGdriveOAuthSetup(config);

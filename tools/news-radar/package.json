@@ -16,6 +16,8 @@
     "radar:check": "tsc && node dist/index.js check",
     "radar:upload": "tsc && node dist/index.js upload",
     "upload": "tsc && node dist/index.js upload",
+    "radar:email": "tsc && node dist/index.js email",
+    "email": "tsc && node dist/index.js email",
     "radar:gdrive-auth": "tsc && node dist/index.js gdrive-auth",
     "gdrive-auth": "tsc && node dist/index.js gdrive-auth",
     "build": "tsc",
@@ -28,11 +30,13 @@
     "dotenv": "^16.4.7",
     "fast-xml-parser": "^4.5.0",
     "node-cron": "^3.0.3",
+    "nodemailer": "^11.4.1",
     "zod": "^3.24.2"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
     "@types/node-cron": "^3.0.11",
+    "@types/nodemailer": "^8.0.2",
     "tsx": "^4.19.2",
     "typescript": "^5.8.3"
   }

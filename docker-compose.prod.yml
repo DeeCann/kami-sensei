@@ -44,6 +44,8 @@ services:
       context: ./tools/news-radar
       target: production
     env_file:
+      - path: ./.env
+        required: false
       - path: ./tools/news-radar/.env
         required: false
     environment:

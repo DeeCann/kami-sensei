@@ -25,6 +25,7 @@
     "radar:daemon": "npm --prefix tools/news-radar run daemon",
     "radar:check": "npm --prefix tools/news-radar run check",
     "radar:upload": "npm --prefix tools/news-radar run upload",
+    "radar:email": "npm --prefix tools/news-radar run email",
     "radar:gdrive-auth": "npm --prefix tools/news-radar run gdrive-auth"
   }
 }
