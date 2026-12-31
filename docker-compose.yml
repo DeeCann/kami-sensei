@@ -63,6 +63,7 @@ services:
       - "${WEB_PORT:-5180}:5180"
     volumes:
       - ./apps/web/src:/app/src
+      - ./apps/web/public:/app/public
       - ./apps/web/index.html:/app/index.html
       - ./apps/web/vite.config.ts:/app/vite.config.ts
       - ./apps/web/tailwind.config.js:/app/tailwind.config.js
